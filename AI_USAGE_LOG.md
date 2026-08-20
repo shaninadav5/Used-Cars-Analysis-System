@@ -51,6 +51,22 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 1: pipeline spec update (Cursor, Claude Opus 5)
+
+**Prompt intent:** Review the Phase 1 plan, then — before writing any pipeline code — record the dataset acquisition fallback chain and hardening decisions in the spec-kit artifacts. Work step by step with approval between steps.
+
+**AI produced:** Review of the Phase 1 plan with five suggested additions (chunked reading, non-zero exit on validation failure, a real row-count floor, table replacement on re-run, a validation report artifact). Then a documentation-only change: acquisition fallback chain, local-file precedence, `description` exclusion, load/re-run rules, and validation thresholds in `spec.md`; ten US1 acceptance scenarios; new `FR-001a`/`FR-002a`/`FR-002b`/`FR-003`/`FR-004a`/`FR-004b`; validation contract and `pipeline_validation.md` in `data-model.md`; research entries R3 (revised) and R7 (chunked load); expanded tasks T013–T022a; change-plan drift entries.
+
+**Accepted:** Fallback chain preferring an existing local raw file. Chunked pandas read with the same pure cleaners per chunk. 300,000-row validation floor as a sanity threshold. Non-zero exit on validation failure.
+
+**Changed by hand / user decisions:** The user asked whether "API first, then file" was viable; the order was inverted to check the local file first to avoid re-downloading ~1.5 GB, after explaining that grader-visible behavior is unchanged. The user also required step-by-step approval, so Phase 1 was split into seven approved steps with this spec-only change as step 1.
+
+**Rejected:** Loading the CSV entirely via DuckDB `read_csv_auto` — faster, but it would move cleaning rules into SQL and duplicate the tested Python logic.
+
+**Verification:** No code changed in this step. Spec, plan, research, data-model, tasks, and change-plan are mutually consistent; `git status` shows Markdown edits only.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

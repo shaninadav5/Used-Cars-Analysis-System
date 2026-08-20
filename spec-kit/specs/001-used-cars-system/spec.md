@@ -14,11 +14,19 @@ These items were ambiguous in the assignment text and are now frozen so planning
 
 | Topic | Decision |
 | --- | --- |
-| Dataset acquisition | Kaggle API when credentials exist; otherwise a manual zip/CSV placed under `data/raw/` |
+| Dataset acquisition | Fallback chain, in order: (1) reuse a usable CSV/zip already under `data/raw/`; (2) download via Kaggle API when `KAGGLE_USERNAME` and `KAGGLE_KEY` are set; (3) if the API attempt fails for any reason, re-check `data/raw/`; (4) otherwise exit non-zero naming the directory to fill and the two variables to set |
+| Local file precedence | An existing raw file is reused without a network call. The pipeline MUST NOT re-download a multi-gigabyte file on every run |
+| Acquisition transparency | The pipeline MUST print which source it used (local file or Kaggle API) and, on fallback, why the API attempt failed |
 | DuckDB location | File `data/processed/vehicles.duckdb` on a host bind mount shared by Compose services |
+| Load strategy | Read the source CSV in bounded chunks and apply the same pure cleaning functions to each chunk, so container memory stays bounded on a ~1.5 GB file |
+| Excluded column | `description` is not loaded; it is the largest field and no analysis or insight uses it |
+| Re-run behavior | The `listings` table is replaced on every run, so repeated runs cannot double-load |
 | Missing values | Drop rows missing `price`, `year`, or `manufacturer`. Analyses that need odometer or coordinates MUST exclude rows missing those fields rather than inventing values |
 | Invalid prices | Remove every row with `price <= 0` |
 | Duplicates | Drop exact duplicate rows; if `id` exists, keep the first occurrence per `id` |
+| Validation thresholds | Row count ≥ 300,000 after cleaning; `price` minimum > 0; zero nulls in `price`, `year`, `manufacturer`; expected dtypes on those columns |
+| Validation outcome | A pass prints the summary and exits 0. Any failed check prints the failure and exits non-zero, so a broken load cannot look successful |
+| Validation evidence | The same summary is written to `reports/pipeline_validation.md`, including how many rows each cleaning rule dropped |
 | Insights payload | Send aggregated statistics JSON only — never raw 500k listings |
 | Compose topology | Three services: `pipeline`, `analysis`, `app` |
 | Tests | pytest unit tests only; OpenAI and Kaggle clients MUST be mocked |
@@ -27,7 +35,7 @@ These items were ambiguous in the assignment text and are now frozen so planning
 
 ### User Story 1 - Load cleaned listings into DuckDB (Priority: P1)
 
-An analyst obtains the Craigslist used-cars dataset (about 500,000 listings), runs the data pipeline in Docker, and ends with a validated DuckDB file. Cleaning includes missing-value handling, duplicate removal, type conversion, and removal of non-positive prices. After load, the pipeline prints validation results (row count and value ranges).
+An analyst obtains the Craigslist used-cars dataset (about 500,000 listings), runs the data pipeline in Docker, and ends with a validated DuckDB file. Cleaning includes missing-value handling, duplicate removal, type conversion, and removal of non-positive prices. After load, the pipeline prints validation results (row count and value ranges) and writes the same summary to `reports/`.
 
 **Why this priority**: Nothing else can run without a trusted local table.
 
@@ -35,10 +43,16 @@ An analyst obtains the Craigslist used-cars dataset (about 500,000 listings), ru
 
 **Acceptance Scenarios**:
 
-1. **Given** Kaggle credentials are configured, **When** the pipeline runs, **Then** it downloads the dataset (if not already present), cleans it, loads DuckDB, and prints a passing validation summary.
+1. **Given** Kaggle credentials are configured and `data/raw/` is empty, **When** the pipeline runs, **Then** it downloads the dataset, cleans it, loads DuckDB, and prints a passing validation summary.
 2. **Given** no Kaggle credentials but a CSV/zip exists in `data/raw/`, **When** the pipeline runs, **Then** it uses the local file and still produces a validated DuckDB file.
-3. **Given** listings with `price <= 0`, duplicates, or wrong types, **When** cleaning runs, **Then** those rows are removed or converted according to the rules above.
-4. **Given** load finished, **When** validation runs, **Then** it checks row count (> 0), `price` min > 0, and key columns have expected types.
+3. **Given** a usable raw file already exists, **When** the pipeline runs again, **Then** it reuses that file instead of downloading, and states which source it used.
+4. **Given** credentials are set but the Kaggle API call fails (bad key, 403, timeout), **When** acquisition runs, **Then** the failure reason is printed and `data/raw/` is re-checked before giving up.
+5. **Given** neither a raw file nor working credentials, **When** the pipeline runs, **Then** it exits non-zero with a message naming `data/raw/` and the two environment variables.
+6. **Given** listings with `price <= 0`, duplicates, or wrong types, **When** cleaning runs, **Then** those rows are removed or converted according to the rules above, and the number of rows dropped by each rule is reported.
+7. **Given** the source file is about 1.5 GB, **When** the pipeline loads it, **Then** it processes bounded chunks rather than holding the whole file in memory.
+8. **Given** the pipeline has already run once, **When** it runs a second time, **Then** the `listings` table is replaced and the row count does not double.
+9. **Given** load finished, **When** validation runs, **Then** it checks row count (≥ 300,000), `price` min > 0, no nulls in `price`/`year`/`manufacturer`, and expected dtypes, printing pass and exiting 0.
+10. **Given** any validation check fails, **When** validation finishes, **Then** the failing check is named and the process exits non-zero.
 
 ---
 
@@ -85,8 +99,10 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 
 ### Edge Cases
 
-- Kaggle API fails or rate-limits: fall back to instructions for a manual `data/raw/` file; do not crash without a message.
+- Kaggle API fails, rate-limits, returns 401/403, or times out: print the reason, re-check `data/raw/`, and only then exit with manual instructions. Never surface a raw traceback.
 - Raw file missing: pipeline exits non-zero with an actionable error.
+- Raw directory holds a partial or corrupt download: treat it as unusable, report it, and fall through the chain rather than loading a truncated file.
+- Container memory is limited: chunked reading keeps peak memory bounded regardless of source file size.
 - DuckDB missing when analysis or insights run: UI/service explains that the pipeline must run first.
 - Extremely high prices or odometer outliers: keep them in the table unless `price <= 0`; analyses MAY winsorize or bucket for charts and MUST say so in the explanation.
 - Empty OpenAI content or truncated JSON: treat as invalid response.
@@ -96,10 +112,15 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 
 ### Functional Requirements
 
-- **FR-001**: System MUST acquire the Craigslist vehicles dataset via Kaggle API or a local file under `data/raw/`.
+- **FR-001**: System MUST acquire the dataset by the documented fallback chain: reuse `data/raw/`, else Kaggle API, else re-check `data/raw/`, else exit non-zero with actionable instructions.
+- **FR-001a**: System MUST report which acquisition source it used, and the reason when it falls back.
 - **FR-002**: Pipeline MUST clean listings: handle missing values, drop duplicates, convert types, and remove `price <= 0`.
-- **FR-003**: Pipeline MUST load cleaned listings into an in-process DuckDB file shared with other components.
-- **FR-004**: Pipeline MUST validate after load (row count, price range, key dtypes) and report pass/fail.
+- **FR-002a**: Cleaning MUST be implemented as pure functions applied per chunk, so unit tests can exercise every rule on small DataFrames.
+- **FR-002b**: Pipeline MUST report how many rows each cleaning rule removed.
+- **FR-003**: Pipeline MUST load cleaned listings into an in-process DuckDB file shared with other components, excluding `description`, and MUST replace the table so re-runs do not duplicate rows.
+- **FR-004**: Pipeline MUST validate after load (row count ≥ 300,000, `price` min > 0, no nulls in key columns, expected dtypes) and report pass/fail.
+- **FR-004a**: Pipeline MUST exit non-zero when any validation check fails.
+- **FR-004b**: Pipeline MUST write the validation summary to `reports/pipeline_validation.md` in addition to stdout.
 - **FR-005**: Analysis component MUST run five original analyses, each with SQL, a numeric result, a graph, and a verbal explanation.
 - **FR-006**: Analysis component MUST generate a Markdown report automatically.
 - **FR-007**: Streamlit UI MUST present pipeline status, the analysis report and charts, and an AI insights section.
@@ -123,7 +144,7 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 ### Measurable Outcomes
 
 - **SC-001**: A grader can follow `README.md` and bring the system up with Docker Compose alone.
-- **SC-002**: After pipeline, DuckDB contains only `price > 0` rows and validation prints a row count greater than zero.
+- **SC-002**: After pipeline, DuckDB contains only `price > 0` rows, validation prints a row count of at least 300,000, exits 0, and leaves a `reports/pipeline_validation.md` summary.
 - **SC-003**: The Markdown report contains exactly five original analyses, each with SQL, a number, a graph, and an explanation.
 - **SC-004**: Generate Insights returns at least one trend, one anomaly, and one correlation when the API succeeds.
 - **SC-005**: Each of the three AI error cases shows a dedicated, non-technical user message.
@@ -137,3 +158,4 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - OpenAI API use may incur cost; the payload MUST stay small.
 - Column names follow the public Craigslist vehicles dataset (`price`, `year`, `manufacturer`, `odometer`, `fuel`, `transmission`, `drive`, `title_status`, `condition`, `state`, `lat`, `long`, `posting_date`, `id`, etc.).
 - Phase 0 delivers SDD artifacts plus a Compose shell only; US1–US3 behavior is implemented in later phases.
+- Published versions of this dataset differ in row count (roughly 426k–500k). The 300,000-row validation threshold is a sanity floor after cleaning, not an exact expected count.

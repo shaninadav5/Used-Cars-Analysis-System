@@ -21,9 +21,21 @@
 
 ## R3. Dataset acquisition
 
-**Decision:** Try Kaggle API (`KAGGLE_USERNAME` / `KAGGLE_KEY`) when creds exist; otherwise require `data/raw/` zip or CSV. Never commit the dataset.
+**Decision:** A fallback chain rather than a single mode. Reuse an existing `data/raw/` file first; otherwise try the Kaggle API (`KAGGLE_USERNAME` / `KAGGLE_KEY`); if the API attempt fails, re-check `data/raw/`; otherwise exit non-zero with instructions. Never commit the dataset.
 
-**Why:** Assignment allows API or manual. CI/graders may lack Kaggle.
+**Why:** Assignment allows API or manual, and graders may lack Kaggle. Checking the local file first avoids re-downloading ~1.5 GB on every run, which "API first" would do. Behavior for a grader without credentials is identical either way.
+
+**Rejected:** API-first (wasteful re-download). Manual-only (forces a setup step that the API can do). Silent fallback (the run must say which source it used, or a stale local file could be mistaken for a fresh download).
+
+**Testing note:** The choice is a pure function over two facts — does a usable raw file exist, are credentials present — returning source plus reason. All four branches are unit-testable with no network.
+
+## R7. Loading a ~1.5 GB CSV inside a container
+
+**Decision:** Read in bounded chunks with pandas and apply the same pure cleaning functions per chunk, appending into DuckDB; drop `description` at read time; replace the table at the start of each run.
+
+**Why:** One DataFrame of the full file can exceed the memory Docker Desktop grants a container. Chunking keeps peak memory flat while preserving pure, unit-testable cleaners.
+
+**Rejected:** Loading the CSV entirely inside DuckDB SQL (`read_csv_auto`) — fast, but the cleaning rules would live in SQL instead of the tested Python functions, creating two sources of truth. Loading everything into one DataFrame (memory risk). Appending without replace (silent double-loads).
 
 ## R4. Insights payload
 

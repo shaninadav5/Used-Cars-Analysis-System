@@ -6,7 +6,7 @@
 
 This is the assignment-facing change plan (spec-kit). It translates `tasks.md` into delivery slices that match the rubric.
 
-## Slice A — Phase 0 (current)
+## Slice A — Phase 0 (complete)
 
 **Intent:** Prove SDD and a runnable Docker shell before any pipeline logic.
 
@@ -18,7 +18,11 @@ This is the assignment-facing change plan (spec-kit). It translates `tasks.md` i
 
 ## Slice B — Foundational + Component 1 (pipeline)
 
-T009–T022. Scoring: Downloading data and loading (15).
+T009–T022a. Scoring: Downloading data and loading (15).
+
+**Sequenced as seven approved steps:** (1) spec update — acquisition fallback chain and hardening rules, no code; (2) foundational path/message helpers plus tests; (3) pure cleaners plus tests; (4) acquisition resolver plus mocked tests; (5) chunked DuckDB load; (6) validation with non-zero exit and `reports/pipeline_validation.md`; (7) real dataset run in Docker, screenshot, README and AI log.
+
+**Exit:** `docker compose run --rm pipeline` writes `data/processed/vehicles.duckdb`, prints a passing validation summary, exits 0, and leaves the validation report.
 
 ## Slice C — Component 2 (original analysis)
 
@@ -39,6 +43,9 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | 2026-08-20 | Assignment wants `/spec-kit`; spec-kit CLI uses `.specify/` | Dual layout; `feature.json` points at `spec-kit/specs/001-used-cars-system` |
 | 2026-08-20 | Phase 0 code is a shell only | Documented in spec Status and quickstart; US1–US3 tasks remain open |
 | 2026-08-20 | Compose images not built during first Phase 0 session | Docker Desktop engine was not running. Retried when the engine was healthy: `docker compose build` succeeded; stubs and pytest ran in Compose. |
+| 2026-08-20 | Acquisition spec said "API when credentials exist, otherwise manual file" | Refined to a fallback chain that prefers an existing local file, so a repeat run does not re-download ~1.5 GB. Recorded in spec.md, research.md R3, plan.md. |
+| 2026-08-20 | Load approach unspecified for a ~1.5 GB CSV | Chunked pandas read applying the same pure cleaners per chunk (research.md R7). Rejected SQL-only loading to avoid duplicating cleaning rules outside tested Python. |
+| 2026-08-20 | Validation was "row count > 0" and print-only | Added a 300,000-row floor, key-null and dtype checks, non-zero exit on failure, and `reports/pipeline_validation.md` as evidence. |
 
 ## Next change
 

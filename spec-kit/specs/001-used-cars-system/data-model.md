@@ -29,12 +29,13 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 | type | VARCHAR | body type |
 | paint_color | VARCHAR | |
 | image_url | VARCHAR | |
-| description | VARCHAR | Not sent to the AI model |
 | county | VARCHAR | Often empty in this dataset |
 | state | VARCHAR | Two-letter code when present |
 | lat | DOUBLE | Geo analyses drop nulls |
 | long | DOUBLE | Geo analyses drop nulls |
 | posting_date | TIMESTAMP | Parsed from source string |
+
+`description` is present in the source CSV but is **not** loaded. It is the largest field, no analysis or insight consumes it, and excluding it materially reduces memory and file size.
 
 **Cleaning rules**
 
@@ -42,6 +43,31 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 - Drop missing `price`, `year`, `manufacturer`.
 - Drop exact duplicate rows; if `id` is present, keep first per `id`.
 - Coerce numeric/date columns; unparseable values become null and then follow the missingness rules above.
+
+Each rule is a pure function over a DataFrame so it can be unit-tested on a handful of rows, and each reports how many rows it removed.
+
+**Load rules**
+
+- The source CSV is read in bounded chunks; the same cleaning functions run per chunk.
+- `listings` is created fresh on every run (replace, not append), so re-running the pipeline cannot double-load.
+- Duplicate removal applies within the accumulated table, not only within a chunk.
+
+## Validation contract
+
+Checks run after load and are reported together:
+
+| Check | Rule | Failure meaning |
+| --- | --- | --- |
+| Row count | `>= 300,000` | Load truncated, or cleaning dropped far too much |
+| Price floor | `min(price) > 0` | The `price <= 0` rule did not apply |
+| Key nulls | zero nulls in `price`, `year`, `manufacturer` | Missing-value rule did not apply |
+| Types | `price`/`odometer` numeric, `year` integer, `posting_date` timestamp | Type conversion failed |
+
+All checks pass → print summary, exit 0. Any check fails → name the failing check, exit non-zero.
+
+### pipeline_validation.md
+
+Written to `reports/pipeline_validation.md` on every run: acquisition source used, rows read, rows dropped per cleaning rule, final row count, price range, and each check with pass/fail. This is the evidence artifact for the pipeline component.
 
 ## Derived / ephemeral entities
 
@@ -64,8 +90,10 @@ JSON document described in `contracts/stats-payload.md`. Built from `listings` a
 ## Storage layout
 
 ```text
-data/raw/          # zip/csv — gitignored
+data/raw/          # zip/csv — gitignored, reused across runs
 data/processed/vehicles.duckdb
 reports/           # markdown + png — gitignored except .gitkeep
+  pipeline_validation.md
+  original_analysis.md
 screenshots/       # committed evidence for graders
 ```

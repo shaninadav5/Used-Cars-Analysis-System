@@ -48,19 +48,24 @@
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] Unit tests for price filter (`price <= 0` dropped) in `tests/unit/test_cleaning.py`
-- [ ] T014 [P] [US1] Unit tests for missing-value and duplicate rules in `tests/unit/test_cleaning.py`
-- [ ] T015 [P] [US1] Unit tests for type conversion helpers in `tests/unit/test_cleaning.py`
-- [ ] T016 [P] [US1] Unit tests for validation (row count, price min, dtypes) in `tests/unit/test_validation.py`
+- [ ] T013 [P] [US1] Unit tests for price filter (`price <= 0` dropped, drop count reported) in `tests/unit/test_cleaning.py`
+- [ ] T014 [P] [US1] Unit tests for missing-value and duplicate rules, including keep-first per `id`, in `tests/unit/test_cleaning.py`
+- [ ] T015 [P] [US1] Unit tests for type conversion helpers, including unparseable values becoming null in `tests/unit/test_cleaning.py`
+- [ ] T016 [P] [US1] Unit tests for validation checks (row-count floor, price min, key nulls, dtypes) and pass/fail aggregation in `tests/unit/test_validation.py`
+- [ ] T016a [P] [US1] Unit tests for the acquisition decision: local file present, credentials only, API failure then local file, neither available, in `tests/unit/test_acquire.py`
+- [ ] T016b [P] [US1] Unit tests that the loader replaces (not appends) and excludes `description`, on a tiny in-memory DuckDB, in `tests/unit/test_load.py`
+- [ ] T016c [P] [US1] Unit test that the validation summary renderer includes every check and the acquisition source in `tests/unit/test_validation.py`
 
 ### Implementation for User Story 1
 
-- [ ] T017 [P] [US1] Implement Kaggle-or-local acquisition in `src/pipeline/acquire.py`
-- [ ] T018 [P] [US1] Implement cleaners in `src/pipeline/clean.py`
-- [ ] T019 [US1] Implement DuckDB load in `src/pipeline/load.py`
-- [ ] T020 [US1] Implement validators in `src/pipeline/validate.py`
+- [ ] T017 [P] [US1] Implement acquisition fallback chain in `src/pipeline/acquire.py` (pure source resolver + Kaggle download wrapper + printed reason)
+- [ ] T018 [P] [US1] Implement cleaners in `src/pipeline/clean.py` as pure functions returning cleaned frame plus drop counts
+- [ ] T019 [US1] Implement chunked DuckDB load in `src/pipeline/load.py` (replace table, exclude `description`, dedupe across chunks)
+- [ ] T020 [US1] Implement validators in `src/pipeline/validate.py` against the thresholds in `data-model.md`
+- [ ] T020a [US1] Write the validation summary to `reports/pipeline_validation.md` and return a non-zero exit code on any failure
 - [ ] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service
-- [ ] T022 [US1] Update README with Kaggle/manual dataset instructions
+- [ ] T022 [US1] Update README with Kaggle credentials, manual zip placement, and the pipeline run command
+- [ ] T022a [US1] Run the pipeline in Docker on the real dataset and screenshot the validation output
 
 **Checkpoint**: US1 is demonstrable independently
 

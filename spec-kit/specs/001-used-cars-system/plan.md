@@ -83,7 +83,7 @@ requirements.txt
 
 ## Phase 0 research (see research.md)
 
-Decisions: Compose with three services and bind mounts; Kaggle API + manual fallback; aggregated JSON for the model; assignment-facing docs in `spec-kit/` while keeping `.specify/` for authentic spec-kit.
+Decisions: Compose with three services and bind mounts; an acquisition fallback chain (local raw file → Kaggle API → re-check local → actionable exit); chunked CSV reading so a ~1.5 GB source stays within container memory; aggregated JSON for the model; assignment-facing docs in `spec-kit/` while keeping `.specify/` for authentic spec-kit.
 
 ## Phase 1 design
 
