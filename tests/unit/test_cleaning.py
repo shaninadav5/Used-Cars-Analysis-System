@@ -2,14 +2,17 @@ import pandas as pd
 import pytest
 
 from src.pipeline.clean import (
+    MAX_PRICE,
     CleanStats,
     clean_chunk,
     coerce_types,
+    count_missing_ids,
     drop_duplicate_ids,
     drop_exact_duplicates,
     drop_excluded_columns,
     drop_missing_required,
     drop_non_positive_price,
+    drop_price_above_ceiling,
     max_model_year,
     normalize_text,
 )
@@ -50,6 +53,97 @@ def test_price_filter_keeps_every_positive_price():
 
     assert dropped == 0
     assert len(kept) == 2
+
+
+def test_prices_above_the_ceiling_are_dropped():
+    data = coerce_types(
+        frame(listing(price="3600028000"), listing(price="1234567890"), listing())
+    )
+
+    kept, dropped = drop_price_above_ceiling(data)
+
+    assert dropped == 2
+    assert kept["price"].tolist() == [10000.0]
+
+
+def test_a_price_exactly_at_the_ceiling_is_kept():
+    data = coerce_types(frame(listing(price=str(MAX_PRICE))))
+
+    kept, dropped = drop_price_above_ceiling(data)
+
+    assert dropped == 0
+    assert kept["price"].tolist() == [float(MAX_PRICE)]
+
+
+def test_a_price_one_dollar_over_the_ceiling_is_dropped():
+    data = coerce_types(frame(listing(price=str(MAX_PRICE + 1))))
+
+    _, dropped = drop_price_above_ceiling(data)
+
+    assert dropped == 1
+
+
+def test_ceiling_and_non_positive_prices_are_counted_separately():
+    _, stats = clean_chunk(
+        frame(
+            listing(id=1, price="0"),
+            listing(id=2, price="3600028000"),
+            listing(id=3),
+        )
+    )
+
+    assert stats.non_positive_price == 1
+    assert stats.price_above_ceiling == 1
+    assert stats.rows_out == 1
+
+
+def test_identical_dealer_listings_are_not_deduplicated():
+    """Several real cars can share model, year, price, and region."""
+    cleaned, stats = clean_chunk(
+        frame(
+            listing(id=1, url="https://example.com/a"),
+            listing(id=2, url="https://example.com/b"),
+            listing(id=3, url="https://example.com/c"),
+        )
+    )
+
+    assert stats.exact_duplicates == 0
+    assert stats.duplicate_ids == 0
+    assert len(cleaned) == 3
+
+
+def test_missing_ids_are_counted_and_kept():
+    cleaned, stats = clean_chunk(
+        frame(
+            listing(id=None, url="https://example.com/a"),
+            listing(id=None, url="https://example.com/b"),
+            listing(id=5),
+        )
+    )
+
+    assert stats.missing_ids == 2
+    assert len(cleaned) == 3
+
+
+def test_byte_identical_rows_without_ids_are_still_exact_duplicates():
+    """No id to compare, but every column matches, so one copy is a scraper artifact."""
+    cleaned, stats = clean_chunk(frame(listing(id=None), listing(id=None)))
+
+    assert stats.exact_duplicates == 1
+    assert stats.missing_ids == 1
+    assert len(cleaned) == 1
+
+
+def test_missing_ids_count_is_zero_when_every_row_has_one():
+    _, stats = clean_chunk(frame(listing(id=1), listing(id=2)))
+
+    assert stats.missing_ids == 0
+
+
+def test_count_missing_ids_treats_an_absent_column_as_all_missing():
+    data = pd.DataFrame([{"price": 100.0, "year": 2000, "manufacturer": "kia"}])
+
+    assert count_missing_ids(data) == 1
 
 
 @pytest.mark.parametrize("column", ["price", "year", "manufacturer"])
@@ -249,12 +343,21 @@ def test_clean_chunk_resets_the_index():
 
 
 def test_stats_sum_across_chunks():
-    total = CleanStats(rows_in=10, non_positive_price=2, rows_out=8) + CleanStats(
-        rows_in=5, non_positive_price=1, missing_required=1, rows_out=3
+    total = CleanStats(
+        rows_in=10, non_positive_price=2, price_above_ceiling=1, missing_ids=4, rows_out=7
+    ) + CleanStats(
+        rows_in=5,
+        non_positive_price=1,
+        missing_required=1,
+        price_above_ceiling=2,
+        missing_ids=1,
+        rows_out=1,
     )
 
     assert total.rows_in == 15
     assert total.non_positive_price == 3
+    assert total.price_above_ceiling == 3
     assert total.missing_required == 1
-    assert total.rows_out == 11
-    assert total.rows_dropped == 4
+    assert total.missing_ids == 5
+    assert total.rows_out == 8
+    assert total.rows_dropped == 7

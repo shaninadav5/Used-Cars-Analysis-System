@@ -114,6 +114,26 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Price ceiling and deduplication policy (Cursor, Claude Opus 5)
+
+**Prompt intent:** The user proposed two rule changes: a smarter deduplication policy and an upper price ceiling, and asked whether they were correct.
+
+**What the AI pushed back on:** The user's first draft of the dedup rule included fuzzy matching on vehicle attributes (price, year, model) for rows lacking an `id`. Rejected with a concrete reason: a dealer posting four identical trucks at one price produces four legitimate rows, and deleting three would bias the geographic and drivetrain analyses that depend on listing counts. Counter-proposal: count and report rows lacking an `id` rather than guessing. The user then revised the proposal to match, and chose to drop fuzzy matching entirely.
+
+**What the user was right about:** Leaving billion-dollar listings in the table was a defect in the AI's earlier spec, which had punted the problem to "analyses MAY winsorize." A documented ceiling in the pipeline is cleaner and more transparent.
+
+**Corrections the AI made to the user's mechanics:** The proposal suggested setting out-of-range prices to `NaN`; that would either fail the "no nulls in price" validation check or be silently re-dropped by the required-field rule, so it is an explicit filter with its own drop count instead.
+
+**Implemented (spec first, then code):** `MAX_PRICE = 1_000_000` with `drop_price_above_ceiling`, `count_missing_ids`, two new `CleanStats` fields, three new acceptance scenarios (12–14), `FR-002c`/`FR-002d`, a price-ceiling validation check, and four drift-log entries. 11 new tests.
+
+**Rejected by user decision:** an equivalent `odometer` ceiling. Logged as deferred, to be handled as a per-analysis exclusion.
+
+**A test the AI got wrong:** `test_missing_ids_are_counted_and_kept` initially built two rows that were byte-identical, so the exact-duplicate rule correctly collapsed them and the assertion failed. The code was right; the fixture was wrong. Fixed by giving the rows distinct URLs, and the collapsing behavior was pinned in its own test.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 59 passed.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

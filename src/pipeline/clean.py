@@ -26,6 +26,10 @@ ID_COLUMN = "id"
 
 MIN_MODEL_YEAR = 1900
 
+# A Craigslist listing above this is a typo or a phone number, not a car price.
+# Re-verified against the real price distribution during the first full run.
+MAX_PRICE = 1_000_000
+
 _NON_TEXT_COLUMNS = frozenset(FLOAT_COLUMNS + YEAR_COLUMNS + TIMESTAMP_COLUMNS)
 
 
@@ -36,8 +40,10 @@ class CleanStats:
     rows_in: int = 0
     missing_required: int = 0
     non_positive_price: int = 0
+    price_above_ceiling: int = 0
     exact_duplicates: int = 0
     duplicate_ids: int = 0
+    missing_ids: int = 0
     rows_out: int = 0
 
     def __add__(self, other: "CleanStats") -> "CleanStats":
@@ -45,8 +51,10 @@ class CleanStats:
             rows_in=self.rows_in + other.rows_in,
             missing_required=self.missing_required + other.missing_required,
             non_positive_price=self.non_positive_price + other.non_positive_price,
+            price_above_ceiling=self.price_above_ceiling + other.price_above_ceiling,
             exact_duplicates=self.exact_duplicates + other.exact_duplicates,
             duplicate_ids=self.duplicate_ids + other.duplicate_ids,
+            missing_ids=self.missing_ids + other.missing_ids,
             rows_out=self.rows_out + other.rows_out,
         )
 
@@ -143,8 +151,26 @@ def drop_non_positive_price(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     return kept, len(frame) - len(kept)
 
 
+def drop_price_above_ceiling(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Drop prices too high to be a real car listing.
+
+    Counted separately from non-positive prices so the validation report can
+    show that the ceiling is doing something defensible rather than quietly
+    deleting rows.
+    """
+    if "price" not in frame.columns:
+        return frame, 0
+
+    kept = frame[frame["price"] <= MAX_PRICE]
+    return kept, len(frame) - len(kept)
+
+
 def drop_exact_duplicates(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
-    """Drop rows identical across every column."""
+    """Drop rows identical across every column.
+
+    Deliberately the only attribute-based rule. Matching on model, year, and
+    price would delete genuine dealer listings of several identical cars.
+    """
     kept = frame.drop_duplicates()
     return kept, len(frame) - len(kept)
 
@@ -158,6 +184,14 @@ def drop_duplicate_ids(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     repeated = ids.notna() & ids.duplicated(keep="first")
     kept = frame[~repeated]
     return kept, int(repeated.sum())
+
+
+def count_missing_ids(frame: pd.DataFrame) -> int:
+    """Rows with no listing id. Reported, never a reason to drop a row."""
+    if ID_COLUMN not in frame.columns:
+        return len(frame)
+
+    return int(frame[ID_COLUMN].isna().sum())
 
 
 def clean_chunk(frame: pd.DataFrame) -> tuple[pd.DataFrame, CleanStats]:
@@ -174,6 +208,7 @@ def clean_chunk(frame: pd.DataFrame) -> tuple[pd.DataFrame, CleanStats]:
 
     result, missing_required = drop_missing_required(result)
     result, non_positive_price = drop_non_positive_price(result)
+    result, price_above_ceiling = drop_price_above_ceiling(result)
     result, exact_duplicates = drop_exact_duplicates(result)
     result, duplicate_ids = drop_duplicate_ids(result)
 
@@ -181,8 +216,10 @@ def clean_chunk(frame: pd.DataFrame) -> tuple[pd.DataFrame, CleanStats]:
         rows_in=rows_in,
         missing_required=missing_required,
         non_positive_price=non_positive_price,
+        price_above_ceiling=price_above_ceiling,
         exact_duplicates=exact_duplicates,
         duplicate_ids=duplicate_ids,
+        missing_ids=count_missing_ids(result),
         rows_out=len(result),
     )
     return result.reset_index(drop=True), stats

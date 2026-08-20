@@ -23,8 +23,11 @@ These items were ambiguous in the assignment text and are now frozen so planning
 | Re-run behavior | The `listings` table is replaced on every run, so repeated runs cannot double-load |
 | Missing values | Drop rows missing `price`, `year`, or `manufacturer`. Analyses that need odometer or coordinates MUST exclude rows missing those fields rather than inventing values |
 | Invalid prices | Remove every row with `price <= 0` |
+| Implausible prices | Remove every row with `price > 1,000,000`. Listings in the hundreds of millions are typos or phone numbers, not cars, and they distort charts. The ceiling is a named constant, the drop count is reported separately from the `price <= 0` count, and the threshold is re-verified against the real price distribution during the first full run |
+| Duplicate strategy | Exact-match only. No fuzzy matching on vehicle attributes: several genuine dealer listings can share model, year, price, and region, and deleting them would bias the geographic analyses |
+| Rows without an `id` | Counted and reported, never deleted on suspicion. `id` is expected to be populated for every row; the validation report proves it rather than assuming it |
 | Model year validity | `year` MUST be a whole number between 1900 and the next calendar year. A fractional or out-of-range value is treated as missing — and therefore drops the row — instead of being rounded into a plausible year the source never stated |
-| Duplicates | Drop exact duplicate rows; if `id` exists, keep the first occurrence per `id` |
+| Duplicates | Drop exact duplicate rows; among rows with a valid `id`, keep the first occurrence per `id` |
 | Validation thresholds | Row count ≥ 300,000 after cleaning; `price` minimum > 0; zero nulls in `price`, `year`, `manufacturer`; expected dtypes on those columns |
 | Validation outcome | A pass prints the summary and exits 0. Any failed check prints the failure and exits non-zero, so a broken load cannot look successful |
 | Validation evidence | The same summary is written to `reports/pipeline_validation.md`, including how many rows each cleaning rule dropped |
@@ -55,6 +58,9 @@ An analyst obtains the Craigslist used-cars dataset (about 500,000 listings), ru
 9. **Given** load finished, **When** validation runs, **Then** it checks row count (≥ 300,000), `price` min > 0, no nulls in `price`/`year`/`manufacturer`, and expected dtypes, printing pass and exiting 0.
 10. **Given** any validation check fails, **When** validation finishes, **Then** the failing check is named and the process exits non-zero.
 11. **Given** a listing whose `year` is fractional (`2014.7`), absurd (`3000`), or too large for a 64-bit integer, **When** cleaning runs, **Then** the year is treated as missing and the row is dropped, and the run does not crash.
+12. **Given** listings priced above $1,000,000, **When** cleaning runs, **Then** they are dropped and counted separately from non-positive prices, and a price of exactly $1,000,000 is kept.
+13. **Given** several genuine listings that share manufacturer, model, year, price, and region, **When** deduplication runs, **Then** all of them survive, because only exact full-row matches and repeated `id` values are removed.
+14. **Given** rows whose `id` is missing, **When** the pipeline finishes, **Then** the validation report states how many such rows exist and none of them were dropped for lacking an `id`.
 
 ---
 
@@ -119,6 +125,8 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - **FR-002**: Pipeline MUST clean listings: handle missing values, drop duplicates, convert types, and remove `price <= 0`.
 - **FR-002a**: Cleaning MUST be implemented as pure functions applied per chunk, so unit tests can exercise every rule on small DataFrames.
 - **FR-002b**: Pipeline MUST report how many rows each cleaning rule removed.
+- **FR-002c**: Pipeline MUST drop prices above a documented ceiling and count them separately from non-positive prices.
+- **FR-002d**: Pipeline MUST NOT deduplicate on vehicle attributes, and MUST report the number of rows lacking an `id` instead of removing them.
 - **FR-003**: Pipeline MUST load cleaned listings into an in-process DuckDB file shared with other components, excluding `description`, and MUST replace the table so re-runs do not duplicate rows.
 - **FR-004**: Pipeline MUST validate after load (row count ≥ 300,000, `price` min > 0, no nulls in key columns, expected dtypes) and report pass/fail.
 - **FR-004a**: Pipeline MUST exit non-zero when any validation check fails.

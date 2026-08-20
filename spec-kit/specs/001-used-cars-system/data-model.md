@@ -13,7 +13,7 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 | url | VARCHAR | Source listing URL |
 | region | VARCHAR | Craigslist region slug/name |
 | region_url | VARCHAR | |
-| price | DOUBLE | MUST be > 0 after clean |
+| price | DOUBLE | MUST be > 0 and <= 1,000,000 after clean |
 | year | INTEGER | Drop row if missing, fractional, or outside 1900..next calendar year |
 | manufacturer | VARCHAR | Drop row if missing |
 | model | VARCHAR | |
@@ -40,8 +40,11 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 **Cleaning rules**
 
 - Drop `price <= 0`.
+- Drop `price > 1_000_000` (`MAX_PRICE`). Counted separately from non-positive prices. A price of exactly the ceiling is kept.
 - Drop missing `price`, `year`, `manufacturer`.
-- Drop exact duplicate rows; if `id` is present, keep first per `id`.
+- Drop exact duplicate rows (identical in every column).
+- Among rows with a non-null `id`, keep the first per `id`. Rows without an `id` are never treated as duplicates of one another; their count is reported instead.
+- Never deduplicate on vehicle attributes. Multiple genuine dealer listings can share manufacturer, model, year, price, and region.
 - Coerce numeric/date columns; unparseable values become null and then follow the missingness rules above.
 - Treat a `year` that is fractional or outside 1900..next calendar year as unparseable. Rounding it would invent a model year the listing never stated, and an out-of-range value would overflow a 64-bit integer cast and abort the run.
 
@@ -61,6 +64,7 @@ Checks run after load and are reported together:
 | --- | --- | --- |
 | Row count | `>= 300,000` | Load truncated, or cleaning dropped far too much |
 | Price floor | `min(price) > 0` | The `price <= 0` rule did not apply |
+| Price ceiling | `max(price) <= 1,000,000` | The implausible-price rule did not apply |
 | Key nulls | zero nulls in `price`, `year`, `manufacturer` | Missing-value rule did not apply |
 | Types | `price`/`odometer` numeric, `year` integer, `posting_date` timestamp | Type conversion failed |
 
@@ -68,7 +72,9 @@ All checks pass → print summary, exit 0. Any check fails → name the failing 
 
 ### pipeline_validation.md
 
-Written to `reports/pipeline_validation.md` on every run: acquisition source used, rows read, rows dropped per cleaning rule, final row count, price range, and each check with pass/fail. This is the evidence artifact for the pipeline component.
+Written to `reports/pipeline_validation.md` on every run: acquisition source used, rows read, rows dropped per cleaning rule (including implausible prices as their own line), rows lacking an `id`, final row count, price range, and each check with pass/fail. This is the evidence artifact for the pipeline component.
+
+The price ceiling is re-verified during the first full run: the report states how many rows exceeded it so the threshold can be raised, and the change logged, if it turns out to catch genuine collector cars.
 
 ## Derived / ephemeral entities
 
