@@ -79,14 +79,14 @@
 
 ### Tests for User Story 2
 
-- [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (analysis 1 collector trough covered; 2–5 still open)
+- [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (analyses 1–2 covered; 3–5 still open)
 - [ ] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
 
 ### Implementation for User Story 2
 
 - [x] T025 [US2] Re-check Kaggle page and public notebooks; replace any non-original candidate in spec.md (five questions frozen 2026-08-20; see research.md R5)
 - [x] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/` (`tipping_age.py`: From Depreciation to Appreciation — minimum-price trough)
-- [ ] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/`
+- [x] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/` (`price_per_mile.py`: dollars-per-mile by drivetrain in mileage buckets)
 - [ ] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/`
 - [ ] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/`
 - [ ] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/`

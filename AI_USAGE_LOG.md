@@ -251,6 +251,18 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 2 analysis 2: price-per-mile by drivetrain (Cursor, Grok 4.6)
+
+**Prompt intent:** Implement analysis 2 as specified: dollars-per-mile by 4WD vs FWD across mileage buckets, KPI in the high-mileage bracket, grouped box plot.
+
+**AI produced:** `src/analysis/price_per_mile.py` with SQL that drops null/zero/over-500,000 odometers, maps `awd` into 4WD, buckets mileage, and returns median dollars-per-mile at 150k+. Grouped box plot with a log y-axis and outliers hidden so the boxes are readable. 7 new unit tests.
+
+**Accepted:** High-mileage KPI is 150k+. Odometer above 500,000 treated as erroneous for this analysis only (the pipeline left odometer uncapped). Chart is bucket × drivetrain, not a raw price bar.
+
+**Verification:** 16 tests in `test_analyses.py`. Real warehouse: at 150k+ miles, 4WD $0.047/mi (n=25,452) vs FWD $0.025/mi (n=15,495), 4WD +88.5% vs FWD. No 2021-style junk trough this time.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

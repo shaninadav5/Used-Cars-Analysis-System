@@ -61,4 +61,4 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 ## Next change
 
-Slice C analysis 2: price-per-mile by drivetrain. Analyses 3–5 and the Markdown report remain.
+Slice C analysis 3: state premium for the F-150 after year × mileage buckets. Analyses 4–5 and the Markdown report remain.
