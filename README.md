@@ -75,4 +75,10 @@ All AI assistance during development is logged in [`AI_USAGE_LOG.md`](AI_USAGE_L
 
 ## Screenshots
 
-Place running-system screenshots in `screenshots/` as features land.
+Running-system screenshots live in `screenshots/` and are captured as features land.
+
+| Screenshot | Shows |
+| --- | --- |
+| `step0.1.png` | Streamlit **Data Pipeline** tab (Phase 0 shell) |
+| `step0.2.png` | Streamlit **Original Analysis** tab (Phase 0 shell) |
+| `step0.3.png` | Streamlit **AI Insights** tab with the Generate Insights button |
