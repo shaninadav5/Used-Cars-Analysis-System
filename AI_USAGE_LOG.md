@@ -153,6 +153,24 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 5: chunked DuckDB load (Cursor, Claude Opus 5)
+
+**Prompt intent:** Implement `src/pipeline/load.py` — chunked read, `description` excluded, table replaced on re-run, cross-chunk deduplication — with unit tests on a tiny DuckDB file (T016b, T019).
+
+**AI produced:** `read_chunks()` handling `.csv`, `.csv.gz`, and `.zip` (streaming the largest CSV member rather than extracting), `load_csv_to_duckdb()` dropping the table up front and appending cleaned chunks, `deduplicate_across_chunks()` doing the SQL passes, and a `LoadResult` carrying counts for the validation report. 18 tests in `tests/unit/test_load.py`.
+
+**Accepted:** Reading every column as text with `usecols` filtering `description` at parse time, so the largest field is never materialised. Passing the database path as an argument so tests write to `tmp_path`.
+
+**Bug the tests caught, which the AI had introduced and had explicitly claimed to have avoided:** `pd.to_numeric` narrows an all-integral column to `int64`, so a first chunk of whole-dollar prices made DuckDB create `price` as BIGINT, and a later chunk containing `10000.50` would have collided with that column type. The earlier claim that "reading as text prevents chunk dtype drift" was only half true — coercion reintroduced it. Fixed by forcing `float64` on `price`, `odometer`, `lat`, and `long`, which also matches the DOUBLE type already written in `data-model.md`. Pinned by a cleaning test on dtype and a loader test that puts a whole price and a decimal price in separate chunks.
+
+**Other non-obvious decisions:** null `id` values are exempted from the SQL id-dedup pass, because `PARTITION BY` groups all NULLs into one partition and would have collapsed them to a single row. A source where nothing survives cleaning still leaves an empty table, so validation reports a row count of zero instead of failing on a missing table.
+
+**A test the AI wrote badly:** the `LoadResult` defaults test used a walrus operator inside a keyword argument, which is a syntax error. Rewritten.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 98 passed. No dataset, no network; the largest fixture is seven rows.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

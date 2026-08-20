@@ -101,7 +101,11 @@ def coerce_types(frame: pd.DataFrame) -> pd.DataFrame:
 
     for column in FLOAT_COLUMNS:
         if column in result.columns:
-            result[column] = pd.to_numeric(result[column], errors="coerce")
+            # float64 is forced, not inferred: to_numeric narrows an all-integral
+            # chunk to int64, so one chunk would create a BIGINT column and the
+            # next would try to insert DOUBLE values into it.
+            numeric = pd.to_numeric(result[column], errors="coerce")
+            result[column] = numeric.astype("float64")
 
     for column in YEAR_COLUMNS:
         if column in result.columns:

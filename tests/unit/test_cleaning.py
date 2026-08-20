@@ -212,6 +212,14 @@ def test_rows_without_an_id_are_not_treated_as_duplicates():
     assert len(kept) == 3
 
 
+@pytest.mark.parametrize("column", ["price", "odometer", "lat", "long"])
+def test_numeric_columns_are_always_float_even_when_every_value_is_whole(column):
+    """Otherwise one chunk creates a BIGINT column and the next inserts DOUBLE."""
+    data = coerce_types(frame(listing(**{column: "10000"})))
+
+    assert data[column].dtype == "float64"
+
+
 def test_unparseable_numbers_become_null():
     data = coerce_types(frame(listing(price="abc", odometer="n/a")))
 
