@@ -1,0 +1,214 @@
+import pandas as pd
+import pytest
+
+from src.pipeline.clean import (
+    CleanStats,
+    clean_chunk,
+    coerce_types,
+    drop_duplicate_ids,
+    drop_exact_duplicates,
+    drop_excluded_columns,
+    drop_missing_required,
+    drop_non_positive_price,
+    normalize_text,
+)
+
+
+def listing(**overrides):
+    """One valid raw listing row; override fields to make it interesting."""
+    row = {
+        "id": 1,
+        "price": "10000",
+        "year": "2014",
+        "manufacturer": "ford",
+        "odometer": "85000",
+        "posting_date": "2021-04-04T03:21:11-0600",
+        "state": "ca",
+    }
+    row.update(overrides)
+    return row
+
+
+def frame(*rows):
+    return pd.DataFrame(list(rows))
+
+
+def test_price_at_or_below_zero_is_dropped():
+    data = coerce_types(frame(listing(price="0"), listing(price="-500"), listing()))
+
+    kept, dropped = drop_non_positive_price(data)
+
+    assert dropped == 2
+    assert kept["price"].tolist() == [10000.0]
+
+
+def test_price_filter_keeps_every_positive_price():
+    data = coerce_types(frame(listing(price="1"), listing(price="99999")))
+
+    kept, dropped = drop_non_positive_price(data)
+
+    assert dropped == 0
+    assert len(kept) == 2
+
+
+@pytest.mark.parametrize("column", ["price", "year", "manufacturer"])
+def test_rows_missing_a_required_field_are_dropped(column):
+    data = coerce_types(normalize_text(frame(listing(**{column: None}), listing())))
+
+    kept, dropped = drop_missing_required(data)
+
+    assert dropped == 1
+    assert len(kept) == 1
+
+
+def test_optional_nulls_are_kept():
+    data = coerce_types(frame(listing(odometer=None, state=None)))
+
+    kept, dropped = drop_missing_required(data)
+
+    assert dropped == 0
+    assert len(kept) == 1
+    assert pd.isna(kept["odometer"].iloc[0])
+
+
+def test_whitespace_only_text_counts_as_missing():
+    data = normalize_text(frame(listing(manufacturer="   "), listing()))
+
+    kept, dropped = drop_missing_required(data)
+
+    assert dropped == 1
+    assert kept["manufacturer"].tolist() == ["ford"]
+
+
+def test_text_values_are_trimmed():
+    data = normalize_text(frame(listing(manufacturer="  ford  ")))
+
+    assert data["manufacturer"].tolist() == ["ford"]
+
+
+def test_exact_duplicate_rows_are_dropped():
+    data = frame(listing(), listing(), listing(id=2))
+
+    kept, dropped = drop_exact_duplicates(data)
+
+    assert dropped == 1
+    assert len(kept) == 2
+
+
+def test_repeated_ids_keep_the_first_occurrence():
+    data = frame(
+        listing(id=7, price="10000"),
+        listing(id=7, price="20000"),
+        listing(id=8),
+    )
+
+    kept, dropped = drop_duplicate_ids(data)
+
+    assert dropped == 1
+    assert kept["price"].tolist() == ["10000", "10000"]
+
+
+def test_rows_without_an_id_are_not_treated_as_duplicates():
+    data = frame(listing(id=None), listing(id=None), listing(id=3))
+
+    kept, dropped = drop_duplicate_ids(data)
+
+    assert dropped == 0
+    assert len(kept) == 3
+
+
+def test_unparseable_numbers_become_null():
+    data = coerce_types(frame(listing(price="abc", odometer="n/a")))
+
+    assert pd.isna(data["price"].iloc[0])
+    assert pd.isna(data["odometer"].iloc[0])
+
+
+def test_year_becomes_a_nullable_integer():
+    data = coerce_types(frame(listing(year="2014"), listing(year=None)))
+
+    assert data["year"].dtype == "Int64"
+    assert data["year"].tolist()[0] == 2014
+    assert pd.isna(data["year"].tolist()[1])
+
+
+def test_posting_date_is_parsed_as_utc():
+    data = coerce_types(
+        frame(
+            listing(posting_date="2021-04-04T03:21:11-0600"),
+            listing(posting_date="2021-05-01T10:00:00+0000"),
+        )
+    )
+
+    parsed = data["posting_date"]
+
+    assert str(parsed.dtype) == "datetime64[ns, UTC]"
+    assert parsed.iloc[0].hour == 9
+
+
+def test_unparseable_dates_become_null():
+    data = coerce_types(frame(listing(posting_date="not a date")))
+
+    assert pd.isna(data["posting_date"].iloc[0])
+
+
+def test_description_is_not_loaded():
+    data = drop_excluded_columns(frame(listing(description="a very long ad body")))
+
+    assert "description" not in data.columns
+
+
+def test_missing_optional_columns_are_tolerated():
+    data = pd.DataFrame([{"price": "100", "year": "2000", "manufacturer": "kia"}])
+
+    cleaned, stats = clean_chunk(data)
+
+    assert stats.rows_out == 1
+    assert cleaned["price"].tolist() == [100.0]
+
+
+def test_clean_chunk_coerces_before_dropping_missing_values():
+    """A price of "abc" must be dropped, not loaded as a null."""
+    cleaned, stats = clean_chunk(frame(listing(price="abc"), listing()))
+
+    assert stats.missing_required == 1
+    assert cleaned["price"].notna().all()
+    assert len(cleaned) == 1
+
+
+def test_clean_chunk_reports_each_rule_separately():
+    cleaned, stats = clean_chunk(
+        frame(
+            listing(id=1),
+            listing(id=1),
+            listing(id=2, price="0"),
+            listing(id=3, manufacturer=None),
+            listing(id=4),
+        )
+    )
+
+    assert stats.rows_in == 5
+    assert stats.exact_duplicates == 1
+    assert stats.non_positive_price == 1
+    assert stats.missing_required == 1
+    assert stats.rows_out == 2
+    assert stats.rows_dropped == 3
+    assert len(cleaned) == 2
+
+
+def test_clean_chunk_resets_the_index():
+    cleaned, _ = clean_chunk(frame(listing(price="0"), listing(id=2)))
+
+    assert cleaned.index.tolist() == [0]
+
+
+def test_stats_sum_across_chunks():
+    total = CleanStats(rows_in=10, non_positive_price=2, rows_out=8) + CleanStats(
+        rows_in=5, non_positive_price=1, missing_required=1, rows_out=3
+    )
+
+    assert total.rows_in == 15
+    assert total.non_positive_price == 3
+    assert total.missing_required == 1
+    assert total.rows_out == 11
+    assert total.rows_dropped == 4

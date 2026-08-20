@@ -81,6 +81,25 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 3: cleaning functions (Cursor, Claude Opus 5)
+
+**Prompt intent:** Implement `src/pipeline/clean.py` as pure functions with unit tests on tiny fake DataFrames (T013–T015, T018). Explain the approach to missing values, type conversion, and the `price <= 0` rule before writing it.
+
+**AI produced:** Seven pure rules — `drop_excluded_columns`, `coerce_types`, `normalize_text`, `drop_missing_required`, `drop_non_positive_price`, `drop_exact_duplicates`, `drop_duplicate_ids` — plus `clean_chunk` composing them and a `CleanStats` dataclass that sums across chunks. 21 tests in `tests/unit/test_cleaning.py`.
+
+**Accepted:** Coercing types *before* dropping missing values, so unparseable values ("abc" as a price) are caught by one rule instead of reaching DuckDB as nulls. Separate drop counts per rule for the validation report. Keeping absurdly high prices, since the spec only mandates removing `price <= 0`.
+
+**Design decisions made while writing, not taken from the model's first instinct:**
+
+- Trimming text with `.str.strip()` would silently blank any object column holding non-strings, so a `map` over values that only touches `str` instances is used instead.
+- `year` is coerced through `round()` before `astype("Int64")`; pandas raises on casting a non-integral float directly.
+- `drop_duplicate_ids` ignores null ids. Plain `drop_duplicates(subset=["id"])` treats several nulls as equal and would delete valid listings that simply lack an id.
+- `posting_date` is parsed with `utc=True` because this dataset stores mixed timezone offsets; naive and aware timestamps in one column break later comparisons.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 38 passed. No I/O, no DuckDB, no network in these tests.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
