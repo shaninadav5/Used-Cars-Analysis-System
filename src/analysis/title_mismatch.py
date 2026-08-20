@@ -19,11 +19,18 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from src.analysis.style import DPI, FIGSIZE
 from src.common.paths import LISTINGS_TABLE, charts_dir
 
 MIN_PREMIUM_N = 50
 CHART_FILENAME = "title_condition_mismatch.png"
 ANALYSIS_TITLE = "Title-Condition Mismatch Analysis"
+
+SQL_INTRO = (
+    "The comparison is between the vehicle's **official legal title status** "
+    "(such as clean, rebuilt, or salvage) and the **verbal condition description** "
+    "chosen by the seller in the listing (such as excellent, good, or like new)."
+)
 
 PREMIUM_CONDITIONS = ("excellent", "like new")
 PROBLEM_TITLES = ("salvage", "rebuilt")
@@ -151,21 +158,32 @@ def _explain(kpi_row: pd.DataFrame, by_manufacturer: pd.DataFrame) -> str:
             "There were no excellent or like-new listings, so a title-condition "
             "mismatch rate could not be computed."
         )
-    top = ""
-    if not by_manufacturer.empty and float(by_manufacturer["mismatch_rate"].iloc[0]) > 0:
+    premium_n = int(kpi_row["premium_n"].iloc[0])
+    mismatch_n = int(kpi_row["mismatch_n"].iloc[0])
+    rate = mismatch_n / premium_n * 100
+    top_clause = ""
+    if (
+        not by_manufacturer.empty
+        and float(by_manufacturer["mismatch_rate"].iloc[0]) > 0
+    ):
         row = by_manufacturer.iloc[0]
-        top = (
-            f" The highest manufacturer rate among brands with enough premium "
-            f"listings is {row.manufacturer} at {float(row.mismatch_rate) * 100:.2f}%."
+        top_clause = (
+            f", with {str(row.manufacturer).title()} recording the highest "
+            f"manufacturer rate at {float(row.mismatch_rate) * 100:.2f}% among "
+            "brands with sufficient volume"
         )
     return (
-        "This is not a price histogram or a salvage scatter. It crosses the "
-        "legal title (salvage or rebuilt) with the physical condition the seller "
-        f"declared (excellent or like new). {value}.{top} A salvage title sold "
-        "as excellent is the anomaly: either the condition field is marketing "
-        "copy, or the listing is hiding a branded title. That rate is the KPI, "
-        "and it is not something standard EDA notebooks on this dataset treat "
-        "as the main question."
+        "This is not a price histogram or a salvage scatter, but rather a "
+        "cross-tabulation of legal title status (salvage or rebuilt) against "
+        "the seller-declared physical condition (excellent or like new). The "
+        f"analysis reveals that {rate:.2f}% of premium listings "
+        f"({mismatch_n:,} out of {premium_n:,}) exhibit this mismatch"
+        f"{top_clause}. A salvage-titled vehicle sold under an \"excellent\" "
+        "condition label represents a critical market anomaly—suggesting either "
+        "that the condition field is used purely as marketing copy or that "
+        "listings are masking branded titles. This mismatch rate serves as a "
+        "key performance indicator (KPI) for evaluating transparency and "
+        "reporting reliability in used-car classifieds."
     )
 
 
@@ -200,7 +218,7 @@ def write_title_mismatch_chart(
     target = Path(path) if path is not None else charts_dir() / CHART_FILENAME
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=FIGSIZE)
     if result.crosstab.empty:
         plt.text(0.5, 0.5, "No title/condition counts to plot", ha="center")
         plt.axis("off")
@@ -211,12 +229,12 @@ def write_title_mismatch_chart(
             values="n",
             fill_value=0,
         )
-        sns.heatmap(pivot, annot=True, fmt=".0f", cmap="YlOrRd")
+        sns.heatmap(pivot, annot=True, fmt=".0f", cmap="YlOrRd", annot_kws={"size": 7})
         plt.xlabel("Declared condition")
         plt.ylabel("Title status")
         plt.title(ANALYSIS_TITLE)
         plt.tight_layout()
 
-    plt.savefig(target, dpi=120, bbox_inches="tight")
+    plt.savefig(target, dpi=DPI, bbox_inches="tight")
     plt.close()
     return target

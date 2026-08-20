@@ -21,6 +21,7 @@ DEFAULT_REPORTS_DIR = Path("reports")
 DUCKDB_FILENAME = "vehicles.duckdb"
 VALIDATION_REPORT_FILENAME = "pipeline_validation.md"
 ANALYSIS_REPORT_FILENAME = "original_analysis.md"
+LAST_INSIGHTS_FILENAME = "last_insights.json"
 
 LISTINGS_TABLE = "listings"
 
@@ -62,6 +63,10 @@ def validation_report_path() -> Path:
 
 def analysis_report_path() -> Path:
     return reports_dir() / ANALYSIS_REPORT_FILENAME
+
+
+def last_insights_path() -> Path:
+    return reports_dir() / LAST_INSIGHTS_FILENAME
 
 
 def ensure_dirs() -> None:

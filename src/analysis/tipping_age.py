@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from src.analysis.style import DPI, FIGSIZE
 from src.common.paths import LISTINGS_TABLE, charts_dir
 
 MIN_LISTINGS_PER_YEAR = 25
@@ -30,6 +31,37 @@ ANALYSIS_TITLE = (
     "Minimum-Price Trough Analysis for Older Vehicles"
 )
 MAX_CHART_BRANDS = 8
+
+SQL_INTRO = (
+    "Calculating the median prices for every manufacturer and manufacturing year "
+    "combination in DuckDB to identify the trough year where the trend shifts from "
+    "depreciation to appreciation."
+)
+
+EXPLANATION = (
+    "This analysis identifies a fascinating economic and behavioral phenomenon "
+    'in the used-car market — the transition from a "depreciating old car" to a '
+    "rebounding collector's asset."
+)
+
+
+def chart_manufacturers(
+    troughs: pd.DataFrame, max_brands: int = MAX_CHART_BRANDS
+) -> list[str]:
+    """Brands drawn on the chart: earliest troughs plus the latest (the KPI ends)."""
+    if troughs.empty:
+        return []
+    ordered = troughs.sort_values(["trough_year", "manufacturer"], kind="mergesort")
+    latest = str(ordered.iloc[-1]["manufacturer"])
+    room = max(max_brands - 1, 0)
+    chosen: list[str] = []
+    for name in ordered["manufacturer"].head(room):
+        label = str(name)
+        if label not in chosen:
+            chosen.append(label)
+    if latest not in chosen:
+        chosen.append(latest)
+    return chosen[:max_brands]
 
 
 def trough_sql(
@@ -177,8 +209,8 @@ def _explain(troughs: pd.DataFrame) -> str:
         )
     earliest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[0]
     latest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[-1]
-    names = ", ".join(str(name) for name in troughs["manufacturer"].head(8))
-    return (
+    names = ", ".join(chart_manufacturers(troughs))
+    facts = (
         f"{len(troughs)} manufacturers have a year after which older cars start "
         f"getting more expensive, under the sample floor of {MIN_LISTINGS_PER_YEAR} "
         f"listings per year and {MIN_YEARS} years of data. That turning year is "
@@ -190,6 +222,7 @@ def _explain(troughs: pd.DataFrame) -> str:
         f"include {names}. The question is when older cars start getting more "
         f"expensive, not a global scatter of every listing's price against year."
     )
+    return f"{facts}\n\n{EXPLANATION}"
 
 
 def compute_tipping_points(
@@ -227,10 +260,10 @@ def write_tipping_chart(
     troughs = result.troughs
     series = result.yearly
     if not troughs.empty:
-        brands = list(troughs["manufacturer"].head(MAX_CHART_BRANDS))
+        brands = chart_manufacturers(troughs)
         series = series[series["manufacturer"].isin(brands)]
 
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=FIGSIZE)
     if series.empty:
         plt.text(0.5, 0.5, "No collector troughs under the sample floor", ha="center")
         plt.axis("off")
@@ -262,6 +295,6 @@ def write_tipping_chart(
         plt.legend(title="Manufacturer", bbox_to_anchor=(1.02, 1), loc="upper left")
         plt.tight_layout()
 
-    plt.savefig(target, dpi=120, bbox_inches="tight")
+    plt.savefig(target, dpi=DPI, bbox_inches="tight")
     plt.close()
     return target

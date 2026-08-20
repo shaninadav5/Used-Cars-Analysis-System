@@ -30,7 +30,7 @@ T023–T033. Scoring: Original analysis and insights (20). Five questions frozen
 
 ## Slice D — Component 3 (AI insights)
 
-T034–T042. Scoring: Generating AI insights (15).
+T034–T042. Scoring: Generating AI insights (15). Payload contract aligned with the five frozen analyses (not the pre-T025 candidate groups). Model `gpt-4o-mini`, 30s timeout, mocked unit tests only.
 
 ## Slice E — Hardening deliverables
 
@@ -59,6 +59,12 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 | 2026-08-20 | First collector-trough query treated 2021 $200 ads as U-turns | A minimum year that is also the newest year is not a collector market. The query now requires both arms of the U (older and newer years more expensive) and a trough age of at least 15 years. That dropped Cadillac/Volkswagen/Mitsubishi 2021–2022 from the result. |
 
+| 2026-08-21 | Insights payload listed pre-freeze candidate groups | Replaced with aggregates from the five frozen analyses plus a dataset summary. Lists capped at 15. Timeout 30s. Recorded in `contracts/stats-payload.md` and research.md R4. |
+
+| 2026-08-21 | OpenAI 429 insufficient_quota printed a Streamlit traceback | Mapped rate-limit/quota (and other API status errors) to user-facing messages. Spec FR-009a. Caught in the client so the UI never shows `openai.RateLimitError`. |
+
+| 2026-08-21 | Quota 429 shown as a network error | OpenAI SDK default retries turned insufficient_quota into APITimeoutError. Set `max_retries=0` so 429 maps to `QUOTA_EXCEEDED`. |
+
 ## Next change
 
-Slice C report: write `reports/original_analysis.md` plus five charts, wire the analysis Compose service and the Streamlit report tab (T031–T032).
+Slice D complete (T034–T042). Next: T033 analysis screenshots, then Slice E polish (T043–T047).

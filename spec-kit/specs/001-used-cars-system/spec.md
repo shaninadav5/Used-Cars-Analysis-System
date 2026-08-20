@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-20
 
-**Status**: Specified (Phase 1 pipeline complete; five original analyses frozen; analysis code not yet complete)
+**Status**: Specified (Phase 1 pipeline complete; five original analyses complete; Generate Insights complete)
 
 **Input**: User description: "Build an end-to-end used-cars data analysis system: download the Craigslist vehicles dataset, load it into DuckDB without an external DB server, run five original analyses with SQL/numbers/graphs/explanations and an auto-generated Markdown report, and generate AI insights from a Streamlit button using OpenAI gpt-4o-mini. All three components run in Docker Compose. Development follows spec-kit SDD."
 
@@ -31,7 +31,7 @@ These items were ambiguous in the assignment text and are now frozen so planning
 | Validation thresholds | Row count ≥ 300,000 after cleaning; `price` minimum > 0; zero nulls in `price`, `year`, `manufacturer`; expected dtypes on those columns |
 | Validation outcome | A pass prints the summary and exits 0. Any failed check prints the failure and exits non-zero, so a broken load cannot look successful |
 | Validation evidence | The same summary is written to `reports/pipeline_validation.md`, including how many rows each cleaning rule dropped |
-| Insights payload | Send aggregated statistics JSON only — never raw 500k listings |
+| Insights payload | Aggregates from the five frozen analyses plus a dataset summary — never raw listings; lists capped at 15; `gpt-4o-mini` with a 30s timeout |
 | Compose topology | Three services: `pipeline`, `analysis`, `app` |
 | Tests | pytest unit tests only; OpenAI and Kaggle clients MUST be mocked |
 
@@ -104,6 +104,7 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 2. **Given** `OPENAI_API_KEY` is unset, **When** the user clicks the button, **Then** they see a message that the key is missing and how to set it.
 3. **Given** a network/timeout failure, **When** the request fails, **Then** they see a network-error message, not a traceback.
 4. **Given** a non-JSON or schema-invalid model reply, **When** parsing fails, **Then** they see an invalid-response message.
+5. **Given** OpenAI returns HTTP 429 / insufficient quota, **When** the request fails, **Then** they see a quota/billing message, not a traceback.
 
 ---
 
@@ -116,6 +117,8 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - DuckDB missing when analysis or insights run: UI/service explains that the pipeline must run first.
 - Extremely high prices or odometer outliers: keep them in the table unless `price <= 0`; analyses MAY winsorize or bucket for charts and MUST say so in the explanation.
 - Empty OpenAI content or truncated JSON: treat as invalid response.
+- OpenAI HTTP 429 / `insufficient_quota`: show a quota/billing message, never a traceback.
+- Other OpenAI HTTP errors (401, 5xx): show a clear API-error message, never a traceback.
 - Missing lat/long or state: geographic analyses skip those rows.
 
 ## Requirements *(mandatory)*
@@ -138,6 +141,7 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - **FR-007**: Streamlit UI MUST present pipeline status, the analysis report and charts, and an AI insights section.
 - **FR-008**: Generate Insights MUST send aggregated statistics to OpenAI `gpt-4o-mini` and render at least three insights (trend, anomaly, correlation) as bullets plus explanation.
 - **FR-009**: Insights MUST show clear user messages for missing API key, network error, and invalid response.
+- **FR-009a**: Insights MUST show a clear quota/billing message for OpenAI rate-limit or insufficient-quota errors, and MUST NOT surface a traceback.
 - **FR-010**: All three components MUST run via `docker-compose.yml`.
 - **FR-011**: Automated tests MUST be pytest unit tests only.
 - **FR-012**: Secrets and the raw ~500k-row dataset MUST NOT be stored in Git.

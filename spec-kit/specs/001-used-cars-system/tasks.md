@@ -90,8 +90,8 @@
 - [x] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/` (`state_premium.py`: F-150 premium vs national cell median by state)
 - [x] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/` (`dealer_owner.py`: dealer tax from `/ctd/` vs `/cto/` at the same condition)
 - [x] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/` (`title_mismatch.py`: salvage/rebuilt share among excellent/like-new listings)
-- [ ] T031 [US2] Implement Markdown report writer `src/analysis/report.py`
-- [ ] T032 [US2] Wire `analysis` Compose service and Streamlit report tab
+- [x] T031 [US2] Implement Markdown report writer `src/analysis/report.py`
+- [x] T032 [US2] Wire `analysis` Compose service and Streamlit report tab
 - [ ] T033 [US2] Capture screenshots of report and five charts
 
 **Checkpoint**: US1 + US2 demonstrable
@@ -106,18 +106,18 @@
 
 ### Tests for User Story 3
 
-- [ ] T034 [P] [US3] Unit tests for stats payload builder in `tests/unit/test_insights_payload.py`
-- [ ] T035 [P] [US3] Unit tests for JSON parser (valid, truncated, missing keys) in `tests/unit/test_insights_parse.py`
-- [ ] T036 [P] [US3] Unit tests mapping missing key / network / invalid response to user messages in `tests/unit/test_insights_errors.py`
+- [x] T034 [P] [US3] Unit tests for stats payload builder in `tests/unit/test_insights_payload.py`
+- [x] T035 [P] [US3] Unit tests for JSON parser (valid, truncated, missing keys) in `tests/unit/test_insights_parse.py`
+- [x] T036 [P] [US3] Unit tests mapping missing key / network / invalid response to user messages in `tests/unit/test_insights_errors.py`
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Implement payload builder `src/insights/payload.py`
-- [ ] T038 [US3] Implement OpenAI client wrapper with timeout `src/insights/client.py`
-- [ ] T039 [US3] Implement parser and error mapping `src/insights/parse.py`
-- [ ] T040 [US3] Wire Streamlit Generate Insights button and readable bullet rendering
-- [ ] T041 [US3] Capture screenshots of success and each error state
-- [ ] T042 [US3] Update README with `.env` OpenAI setup
+- [x] T037 [US3] Implement payload builder `src/insights/payload.py`
+- [x] T038 [US3] Implement OpenAI client wrapper with timeout `src/insights/client.py`
+- [x] T039 [US3] Implement parser and error mapping `src/insights/parse.py`
+- [x] T040 [US3] Wire Streamlit Generate Insights button and readable bullet rendering
+- [x] T041 [US3] Capture screenshots of success and each error state
+- [x] T042 [US3] Update README with `.env` OpenAI setup
 
 **Checkpoint**: All three user stories independently demonstrable
 

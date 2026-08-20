@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.analysis.style import DPI, FIGSIZE_TALL
 from src.common.paths import LISTINGS_TABLE, charts_dir
 
 MAX_ODOMETER = 500_000
@@ -25,6 +26,12 @@ MIN_STATE_N = 30
 CHART_STATES = 10
 CHART_FILENAME = "state_model_premium.png"
 ANALYSIS_TITLE = "State Model Premium"
+
+SQL_INTRO = (
+    "This query isolates Ford F-150 listings, groups them by year and mileage "
+    "bands, and calculates the percentage deviation of each listing from the "
+    "national median to determine the local state premium."
+)
 
 
 def premium_sql(
@@ -174,7 +181,7 @@ def write_state_premium_chart(
     target.parent.mkdir(parents=True, exist_ok=True)
 
     frame = _bars(result.states).sort_values("median_premium")
-    plt.figure(figsize=(10, 7))
+    plt.figure(figsize=FIGSIZE_TALL)
     if frame.empty:
         plt.text(0.5, 0.5, "No state premiums to plot", ha="center")
         plt.axis("off")
@@ -191,6 +198,6 @@ def write_state_premium_chart(
         plt.title(ANALYSIS_TITLE)
         plt.tight_layout()
 
-    plt.savefig(target, dpi=120, bbox_inches="tight")
+    plt.savefig(target, dpi=DPI, bbox_inches="tight")
     plt.close()
     return target

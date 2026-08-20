@@ -13,11 +13,11 @@
 
 ## R2. Compose topology
 
-**Decision:** Three services — `pipeline` (batch), `analysis` (batch), `app` (Streamlit). Shared bind mounts `./data` and `./reports`.
+**Decision:** Three services — `pipeline` (batch), `analysis` (batch), `app` (Streamlit) — on one Compose network `used-cars`. Shared host bind mounts `./data` and `./reports` (one workspace, two frozen paths) so a Windows grader can open DuckDB and Markdown on disk. No `depends_on`: pipeline and analysis exit when done; attaching them to `app` would re-run the ~1.5 GB load on every `docker compose up`. Run order is documented: pipeline → analysis → app.
 
-**Why:** Maps 1:1 to the three scored components.
+**Why:** Maps 1:1 to the three scored components. Bind mounts beat a named volume on Docker Desktop for Windows because files stay in the repo.
 
-**Rejected:** One container with three scripts (weaker Docker score). A DuckDB server container (violates constitution).
+**Rejected:** One container with three scripts (weaker Docker score). A DuckDB server container (violates constitution). `depends_on: service_completed_successfully` from `app` (would reload the warehouse every UI start).
 
 ## R3. Dataset acquisition
 
@@ -39,9 +39,13 @@
 
 ## R4. Insights payload
 
-**Decision:** Build a compact JSON of group-by aggregates (medians, counts, top mismatches). Cap list lengths. Do not send raw listings.
+**Decision:** Build a compact JSON of group-by aggregates (medians, counts, top mismatches). Cap list lengths at 15. Do not send raw listings.
 
-**Why:** 500k rows cannot fit a prompt; cost and latency would explode.
+After the five analyses were frozen (R5), the payload keys were aligned with those analyses (collector troughs, high-mileage $/mi by drivetrain, F-150 state premium, dealer–owner gap, title–condition mismatch) plus a dataset summary and the five KPI headlines. Earlier candidate groups (fuel-by-region, climate-band drivetrain, transmission gap) are **not** sent.
+
+The OpenAI call uses `gpt-4o-mini` with a 30-second timeout and **no SDK retries**. Retries were disabled because a 429 insufficient-quota response was retried until the timeout, which the UI then labeled as a network error. Missing key, network/timeout, invalid JSON/schema, and HTTP 429 / insufficient quota each map to a named user message. Other API status errors map to a generic API-error message. Tests mock the client; pytest never calls the API. The last successful parsed insights MAY be cached under `reports/last_insights.json` (no API key) so a demo can show bullets without a second paid call.
+
+**Why:** 500k rows cannot fit a prompt; cost and latency would explode. Insights should comment on the same evidence the report already showed.
 
 ## R5. Original analyses
 

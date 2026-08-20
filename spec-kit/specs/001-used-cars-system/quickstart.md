@@ -1,7 +1,7 @@
 # Quickstart: Used Cars Analysis System
 
 **Date**: 2026-08-20  
-**Status**: Phase 0 — Compose shell verified (`docker compose up app` → http://localhost:8501). Pipeline download/load, analyses, and live OpenAI calls are not implemented yet.
+**Status**: Pipeline, original-analysis report, and Generate Insights are implemented. Supported run path is `docker-compose.yml` only (`pipeline` → `analysis` → `app`).
 
 ## Prerequisites
 
@@ -15,24 +15,29 @@
 copy .env.example .env
 ```
 
-Edit `.env` when implementing later phases. Phase 0 does not require real keys.
+Edit `.env`: `KAGGLE_API_TOKEN` (or a local file in `data/raw/`) for the pipeline; `OPENAI_API_KEY` for Generate Insights.
 
-## Run the UI shell
+## Run (Compose only)
+
+Windows:
 
 ```powershell
+copy .env.example .env
+docker compose run --rm pipeline
+docker compose run --rm analysis
 docker compose up --build app
 ```
 
-Open http://localhost:8501 — three sections (pipeline, analysis, insights) in placeholder form.
+Unix:
 
-## Run the other services (stubs in Phase 0)
-
-```powershell
+```sh
+cp .env.example .env
 docker compose run --rm pipeline
 docker compose run --rm analysis
+docker compose up --build app
 ```
 
-Each prints that the real work is not implemented yet and exits 0.
+Open http://localhost:8501 — **Data Pipeline** shows `reports/pipeline_validation.md`; **Original Analysis** shows the generated report and charts after those services have been run.
 
 ## Unit tests (later: inside the same Python env / image)
 

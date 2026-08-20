@@ -94,7 +94,7 @@ Markdown report written to `reports/original_analysis.md`.
 
 ### stats_payload
 
-JSON document described in `contracts/stats-payload.md`. Built from `listings` aggregates at insights time.
+JSON document described in `contracts/stats-payload.md`. Built at insights time from `listings` dataset totals plus the five frozen-analysis aggregates (not raw rows).
 
 ### insight
 

@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from src.analysis.style import DPI, FIGSIZE
 from src.common.paths import LISTINGS_TABLE, charts_dir
 
 MAX_ODOMETER = 500_000
@@ -28,6 +29,36 @@ ANALYSIS_TITLE = "Price-per-Mile by Drivetrain"
 
 BUCKET_ORDER = ("0–50k", "50–100k", "100–150k", "150k+")
 DRIVE_ORDER = ("4WD", "FWD", "RWD")
+KPI_DISPLAY_ORDER = ("4WD", "RWD", "FWD")
+
+SQL_INTRO = (
+    "Calculating the price-per-mile ratio across different drivetrain types "
+    "(4WD, FWD, and RWD) and mileage brackets to evaluate depreciation rates "
+    "and residual value retention.\n"
+    "\n"
+    "**4WD (Four-Wheel Drive):** Typically includes SUVs and heavy-duty trucks "
+    "(such as the Ford F-150 and Jeep Wrangler) that are in high demand due to "
+    "their off-road capability and strong value retention despite high mileage.\n"
+    "\n"
+    "**FWD (Front-Wheel Drive):** Comprises compact and family cars (such as "
+    "the Toyota Corolla and Honda Civic) designed for everyday urban commuting "
+    "and forming the core market share.\n"
+    "\n"
+    "**RWD (Rear-Wheel Drive):** Features sports cars, luxury vehicles, and "
+    "classic trucks (such as the Ford Mustang) characterized by mid-tier pricing "
+    "that bridges the gap between rugged SUVs and standard urban cars."
+)
+
+EXPLANATION = (
+    "Value Retention Trends at High Mileage:\n"
+    "Drivetrain type dramatically influences vehicle depreciation over time. "
+    "Four-wheel drive (4WD) and utility vehicles lead in strong value retention "
+    "due to sustained demand for off-road and all-weather capabilities even at "
+    "high wear. In contrast, standard front-wheel drive (FWD) family cars lose "
+    "value the fastest, dropping to the bottom of the market. Rear-wheel drive "
+    "(RWD) vehicles position themselves in the middle, displaying a moderate "
+    "depreciation rate that bridges the two categories."
+)
 
 
 def _cleaned_sql(table: str, max_odometer: int) -> str:
@@ -106,8 +137,19 @@ class PricePerMileResult:
     explanation: str
 
 
+def _rank_note(drive: str, medians: dict[str, float]) -> str:
+    ranked = sorted(medians, key=medians.get, reverse=True)
+    if not ranked:
+        return ""
+    if drive == ranked[0]:
+        return "highest value retention"
+    if drive == ranked[-1]:
+        return "lowest value retention"
+    return "mid-tier positioning"
+
+
 def _kpi(high_mileage: pd.DataFrame) -> tuple[str, str]:
-    label = f"Median dollars per mile at {HIGH_MILEAGE_BUCKET} miles"
+    label = f"Summary of Results ({HIGH_MILEAGE_BUCKET} Miles)"
     if high_mileage.empty:
         return label, "no high-mileage rows"
 
@@ -115,17 +157,25 @@ def _kpi(high_mileage: pd.DataFrame) -> tuple[str, str]:
         str(row.drivetrain): (float(row.median_dpm), int(row.n))
         for row in high_mileage.itertuples(index=False)
     }
-    parts = [
-        f"{drive} ${by_drive[drive][0]:.3f}/mi (n={by_drive[drive][1]:,})"
-        for drive in DRIVE_ORDER
-        if drive in by_drive
-    ]
+    medians = {drive: values[0] for drive, values in by_drive.items()}
+    lines = []
+    for drive in KPI_DISPLAY_ORDER:
+        if drive not in by_drive:
+            continue
+        rate, n = by_drive[drive]
+        note = _rank_note(drive, medians)
+        lines.append(
+            f"{drive}: ${rate:.3f}/\\text{{mi}}$ ($n = {n:,}$) — {note}."
+        )
     four = by_drive.get("4WD")
     fwd = by_drive.get("FWD")
     if four and fwd and fwd[0] > 0:
         gap = (four[0] / fwd[0] - 1) * 100
-        parts.append(f"4WD is {gap:+.1f}% vs FWD")
-    return label, "; ".join(parts) if parts else "no drivetrain groups"
+        lines.append(
+            "Key Delta: 4WD vehicles command a "
+            f"${gap:+.1f}\\%$ premium over FWD at high mileages."
+        )
+    return label, "\n\n".join(lines) if lines else "no drivetrain groups"
 
 
 def _explain(high_mileage: pd.DataFrame) -> str:
@@ -136,17 +186,7 @@ def _explain(high_mileage: pd.DataFrame) -> str:
             "drivetrain could not be compared. Public notebooks quote raw price "
             "by drive type; this query needs a usable mileage denominator."
         )
-    label, value = _kpi(high_mileage)
-    return (
-        f"This is not a raw 4WD-vs-FWD price bar. Each listing is converted to "
-        f"dollars per mile after dropping odometer nulls, zeros, and values "
-        f"above {MAX_ODOMETER:,}, then split into mileage buckets through "
-        f"{HIGH_MILEAGE_BUCKET}. The KPI is the median rate in that high-mileage "
-        f"bracket: {value}. If 4WD holds value better as miles accumulate, its "
-        f"dollars-per-mile stays higher than FWD in {HIGH_MILEAGE_BUCKET}, not "
-        f"only among low-mileage SUVs. {label} is the number, not the average "
-        f"sticker price."
-    )
+    return EXPLANATION
 
 
 def compute_price_per_mile(
@@ -179,7 +219,7 @@ def write_price_per_mile_chart(
     target.parent.mkdir(parents=True, exist_ok=True)
 
     frame = result.distribution.copy()
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=FIGSIZE)
     if frame.empty:
         plt.text(0.5, 0.5, "No drivetrain mileage rows to plot", ha="center")
         plt.axis("off")
@@ -204,6 +244,6 @@ def write_price_per_mile_chart(
         plt.legend(title="Drivetrain")
         plt.tight_layout()
 
-    plt.savefig(target, dpi=120, bbox_inches="tight")
+    plt.savefig(target, dpi=DPI, bbox_inches="tight")
     plt.close()
     return target

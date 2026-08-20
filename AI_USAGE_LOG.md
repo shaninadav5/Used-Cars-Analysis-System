@@ -303,7 +303,215 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
-## How to add entries
+## 2026-08-20 — Phase 2 report writer and Streamlit tab (Cursor, Grok 4.6)
+
+**Prompt intent:** Finish US2 presentation: auto Markdown report, five charts, analysis Compose service, Original Analysis tab.
+
+**Accepted:** `src/analysis/report.py` calls the five existing modules (no new SQL). Each section is heading + SQL + KPI + chart + explanation. Missing DuckDB exits 2 with the same pipeline-not-run message. Streamlit reads the generated file and renders local PNGs; it does not re-query DuckDB. Chart is still a heatmap for analysis 5.
+
+**Verification:** unit suite green, including T024 five-heading test. `docker compose run --rm analysis` on the real warehouse wrote `reports/original_analysis.md` and five PNGs in ~25s (KPIs match the frozen analyses: 20 collector brands, 4WD +88.5% vs FWD, UT/MD F-150 premium, +103.3% dealer tax, 4.12% title mismatch).
+
+---
+
+## 2026-08-20 — Compact SQL and charts in the analysis tab (Cursor, Grok 4.6)
+
+**Prompt intent:** Reduce the size of the SQL blocks and images in the report/UI.
+
+**Accepted:** SQL stays in the Markdown (assignment requires it) but is collapsed behind a details/expander. Charts are smaller PNGs (7.2×4 in at 90 dpi) and Streamlit shows them at 560px instead of full width.
+
+---
+
+## 2026-08-20 — Numbered left-aligned report; Porsche on trough chart (Cursor, Grok 4.6)
+
+**Prompt intent:** Left-align the analysis tab, number the five analyses, and show Porsche on analysis 1's chart.
+
+**Accepted:** Streamlit no longer centers the report in columns. Headings are `1.`–`5.`. The trough chart always includes the latest KPI brand (Porsche), not only the eight earliest troughs.
+
+---
+
+## 2026-08-20 — Analysis 1 SQL intro and explanation copy (Cursor, Grok 4.6)
+
+**Prompt intent:** Put a prose sentence under Analysis 1's SQL heading, and use the collector-asset sentence as the explanation.
+
+**Accepted:** SQL heading shows the DuckDB median-price/trough description; the raw query stays collapsed. Explanation is the user-authored collector-asset paragraph. Brand/year numbers stay in the KPI line.
+
+---
+
+## 2026-08-20 — Analysis 1 explanation: facts then collector-asset paragraph (Cursor, Grok 4.6)
+
+**Prompt intent:** Keep the trough facts (20 brands, Ford 1985, Porsche 2005) in the explanation, then the collector-asset sentence.
+
+**Accepted:** Explanation is the generated stats paragraph plus a blank line plus the user-authored collector-asset write-up.
+
+---
+
+## 2026-08-20 — Analysis 2 SQL intro, numeric summary, explanation (Cursor, Grok 4.6)
+
+**Prompt intent:** User-authored copy for analysis 2: drivetrain definitions under SQL, 150k+ summary under numeric result, value-retention paragraph under explanation.
+
+**Accepted:** SQL intro and explanation are the user's text. Numeric lines are still computed from DuckDB (4WD/RWD/FWD order, rank notes, 4WD vs FWD delta).
+
+---
+
+## 2026-08-20 — Analysis 3 SQL intro (Cursor, Grok 4.6)
+
+**Prompt intent:** Add a prose sentence under Analysis 3's SQL heading describing the F-150 state-premium query.
+
+**Accepted:** That sentence is the SQL intro; the raw query stays collapsed.
+
+---
+
+## 2026-08-20 — Analysis 4 SQL intro (Cursor, Grok 4.6)
+
+**Prompt intent:** Add a prose sentence under Analysis 4's SQL heading.
+
+**Accepted:** That sentence is the SQL intro; the dealer/owner query stays collapsed.
+
+---
+
+## 2026-08-20 — Analysis 5 SQL intro (Cursor, Grok 4.6)
+
+**Prompt intent:** Add a prose sentence under Analysis 5's SQL heading.
+
+**Accepted:** That sentence is the SQL intro (legal title vs seller condition); the query stays collapsed.
+
+---
+
+## 2026-08-20 — Analysis 5 explanation copy (Cursor, Grok 4.6)
+
+**Prompt intent:** Replace analysis 5's explanation with the user's cross-tabulation / KPI paragraph.
+
+**Accepted:** That wording is the explanation. The 4.12% / Subaru figures are still filled from the query so they stay in sync with the warehouse.
+
+---
+
+## 2026-08-20 — Streamlit Data Pipeline tab shows validation report (Cursor, Grok 4.6)
+
+**Prompt intent:** The Data Pipeline tab was still a Phase 0 stub; wire it like the analysis tab.
+
+**Accepted:** Tab reads `reports/pipeline_validation.md`. Missing file → run-pipeline message. PASS/FAIL banner from the report's Result line. FR-007 pipeline status is now visible in the UI.
+
+---
+
+## 2026-08-20 — Acquisition section copy on the Data Pipeline tab (Cursor, Grok 4.6)
+
+**Prompt intent:** Spell out that a local zip was used, that the Kaggle API is the fallback, and that five chunks are for memory.
+
+**Accepted:** Validation report Acquisition block uses that wording. Next pipeline run will write the same shape. Existing `pipeline_validation.md` was updated so the UI shows it without a full reload.
+
+---
+
+## 2026-08-20 — Pipeline report: Data Cleaning & Filtering Process (Cursor, Grok 4.6)
+
+**Prompt intent:** Rename the Rows heading and add the sequential-cleaning intro paragraph.
+
+**Accepted:** Heading is "Data Cleaning & Filtering Process". The intro uses the live read/loaded counts. "analysiS" corrected to "analysis".
+
+---
+
+## 2026-08-20 — Pipeline report: Database Loading section (Cursor, Grok 4.6)
+
+**Prompt intent:** Add a Database Loading heading before Checks, covering DuckDB path, in-process load, and why DuckDB.
+
+**Accepted:** That section sits between cleaning and Checks. Row count is the live loaded count.
+
+---
+
+## 2026-08-20 — Pipeline report: Post-Load Validation heading (Cursor, Grok 4.6)
+
+**Prompt intent:** Replace Checks with Post-Load Validation & Integrity Checks plus an intro paragraph.
+
+**Accepted:** New heading and copy sit after Database Loading, before the check results table.
+
+---
+
+## 2026-08-20 — Pipeline report: dollar signs on price ceiling (Cursor, Grok 4.6)
+
+**Prompt intent:** Show `$` next to the 1,000,000 values in the price ceiling check detail.
+
+**Accepted:** Detail is now `maximum price $… (must be <= $1,000,000)`.
+
+---
+
+## 2026-08-21 — Pipeline report: whole-dollar ceiling format (Cursor, Grok 4.6)
+
+**Prompt intent:** Fix `maximum price $1,000,000.00 (must be ≤ $1,000,000)` looking inconsistent.
+
+**Accepted:** Whole-dollar amounts omit `.00`, so both sides read `$1,000,000`.
+
+---
+
+## 2026-08-21 — Pipeline report: escape currency $ for Streamlit (Cursor, Grok 4.6)
+
+**Prompt intent:** Fix `maximum price $1,000,000 (must be ≤ $1,000,000)` which Streamlit renders as KaTeX.
+
+**Accepted:** Markdown report escapes `$` as `\$` so both amounts display as currency.
+
+---
+
+## 2026-08-21 — Pipeline report: validation passed quality stamp (Cursor, Grok 4.6)
+
+**Prompt intent:** Add a blockquote under the green Validation passed banner.
+
+**Accepted:** On PASS, the report starts with that quality-stamp quote so it renders directly under the Streamlit success banner.
+
+---
+
+## 2026-08-21 — Component 3 Generate Insights (Cursor, Grok 4.6)
+
+**Prompt intent:** Start Phase 3 / US3: button → aggregates → gpt-4o-mini → trend, anomaly, correlation, with three error messages.
+
+**Accepted:** Payload contract aligned with the five frozen analyses (not the old candidate groups). Tests mock OpenAI. Timeout 30s. Streamlit renders bullets or `MISSING_API_KEY` / `NETWORK_ERROR` / `INVALID_RESPONSE`.
+
+---
+
+## 2026-08-21 — Insights: catch OpenAI 429 quota traceback (Cursor, Grok 4.6)
+
+**Prompt intent:** Clicking Generate Insights showed `openai.RateLimitError` 429 insufficient_quota as a Streamlit traceback.
+
+**Accepted:** Map quota/rate-limit to `QUOTA_EXCEEDED` and other API status errors to `API_ERROR`. No traceback in the UI.
+
+---
+
+## 2026-08-21 — Insights: 429 retried into a fake network error (Cursor, Grok 4.6)
+
+**Prompt intent:** After the quota traceback fix, the UI showed "Could not reach the OpenAI API."
+
+**Accepted:** Docker can reach `api.openai.com` (401 without a key). The SDK was retrying 429 until the 30s timeout. `max_retries=0` so quota shows as quota.
+
+---
+
+## 2026-08-21 — Phase 4 Docker polish (Cursor, Grok 4.6)
+
+**Prompt intent:** Is the Docker rubric finished (compose-only, three services, .env.example, network/volume, run order, pinned 3.11, Windows README)?
+
+**Accepted:** Explicit `used-cars` network; shared `./data` and `./reports` bind mounts (host-visible, not a named volume); no `depends_on` (documented); images `python:3.11-slim-bookworm`; README clean-machine path for Windows and Unix.
+
+---
+
+## 2026-08-21 — Insights cache for quota-free demo (Cursor, Grok 4.6)
+
+**Prompt intent:** Phase 3 rubric check; optional cache last insights so graders can demo without burning quota.
+
+**Accepted:** Successful results are stored in `reports/last_insights.json` with no API key. Missing-key and other errors still show a clear message.
+
+---
+
+## 2026-08-20 — Pipeline report: dollar sign on price floor (Cursor, Grok 4.6)
+
+**Prompt intent:** Show `$` next to the observed minimum price in the floor check detail.
+
+**Accepted:** Detail is now `minimum price $… (must be > 0)`.
+
+---
+
+## 2026-08-21 — Close Phase 3 insights (Cursor, Grok 4.6)
+
+**Prompt intent:** Finish Phase 3: screenshots and `feat: insights` then `test: insights`.
+
+**Accepted:** `screenshots/insights.png` (cached trend/anomaly/correlation) and `screenshots/insights-missing-key.png` (clear missing-key message). Compose `OPENAI_API_KEY` restored to `${OPENAI_API_KEY:-}` after the missing-key capture.
+
+---
 
 For every later AI session, append:
 

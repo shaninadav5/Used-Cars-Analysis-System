@@ -1,6 +1,8 @@
 # Stats payload contract (insights)
 
-The Streamlit **Generate Insights** action MUST send a JSON object like the schema below to OpenAI `gpt-4o-mini`. It MUST NOT include raw listing rows or API keys.
+The Streamlit **Generate Insights** action MUST send a JSON object like the schema below to OpenAI `gpt-4o-mini`. It MUST NOT include raw listing rows, row-level chart series, SQL, API keys, or the `description` field.
+
+The aggregates MUST come from the five frozen original analyses (research.md R5), plus a compact dataset summary, so the model comments on the same evidence the report already showed.
 
 ```json
 {
@@ -12,29 +14,42 @@ The Streamlit **Generate Insights** action MUST send a JSON object like the sche
     "year_min": 0,
     "year_max": 0
   },
-  "by_manufacturer_price_per_10k_miles": [
-    {"manufacturer": "string", "median_price_per_10k_miles": 0, "n": 0}
+  "kpis": {
+    "collector_trough": {"label": "string", "value": "string"},
+    "price_per_mile": {"label": "string", "value": "string"},
+    "f150_state_premium": {"label": "string", "value": "string"},
+    "dealer_owner": {"label": "string", "value": "string"},
+    "title_mismatch": {"label": "string", "value": "string"}
+  },
+  "collector_troughs": [
+    {"manufacturer": "string", "trough_year": 0, "trough_age": 0, "trough_median": 0, "trough_n": 0}
   ],
-  "fuel_premium_by_region": [
-    {"census_region": "string", "fuel": "string", "median_price": 0, "n": 0}
+  "price_per_mile_by_drivetrain": [
+    {"drivetrain": "string", "median_dpm": 0, "n": 0}
   ],
-  "transmission_gap_controlled": [
-    {"age_bucket": "string", "odo_bucket": "string", "transmission": "string", "median_price": 0, "n": 0}
+  "f150_state_premium": [
+    {"state": "string", "median_premium": 0, "n": 0}
+  ],
+  "dealer_owner_gap": [
+    {"condition_label": "string", "dealer_median": 0, "owner_median": 0, "dealer_tax": 0, "dealer_n": 0, "owner_n": 0}
   ],
   "title_condition_mismatch": [
-    {"manufacturer": "string", "mismatch_rate": 0, "n": 0}
-  ],
-  "drivetrain_climate_gap": [
-    {"climate_band": "snow|sun", "drive": "string", "median_price": 0, "n": 0}
+    {"manufacturer": "string", "premium_n": 0, "mismatch_n": 0, "mismatch_rate": 0}
   ]
 }
 ```
 
-Lists SHOULD be capped (e.g. top 15 groups) to keep the prompt small.
+Lists MUST be capped at 15 groups. `price_per_mile_by_drivetrain` is the high-mileage (150k+) median only, not the row-level box-plot series.
+
+## Model call
+
+- Model: `gpt-4o-mini`
+- Timeout: 30 seconds
+- Retries: none (`max_retries=0`), so a 429 quota error is not retried until it looks like a timeout
+- The prompt MUST request JSON only
+- The request MUST NOT include `OPENAI_API_KEY` in the payload or logs
 
 ## Expected model output
-
-The prompt MUST request JSON:
 
 ```json
 {
@@ -46,4 +61,6 @@ The prompt MUST request JSON:
 }
 ```
 
-A successful response MUST contain at least one of each `type`. Missing keys, non-JSON, or empty content MUST map to the invalid-response user message.
+A successful response MUST contain at least one of each `type`, and each item MUST have non-empty `title` and `explanation`. Missing keys, non-JSON, empty content, or truncated JSON MUST map to the invalid-response user message.
+
+The last successful parsed insights MAY be cached under `reports/last_insights.json` (no API key) so a demo can show bullets without a second paid call.

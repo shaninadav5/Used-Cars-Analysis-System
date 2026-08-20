@@ -10,6 +10,16 @@ ANALYSIS_STUB = (
     "are not implemented yet."
 )
 
+ANALYSIS_NOT_RUN = (
+    "No analysis report found. Run the analysis service first: "
+    "docker compose run --rm analysis"
+)
+
+VALIDATION_NOT_RUN = (
+    "No pipeline validation report found. Run the pipeline service first: "
+    "docker compose run --rm pipeline"
+)
+
 INSIGHTS_STUB = (
     "Generate Insights is not implemented yet (Phase 0). Later this button "
     "will send aggregated statistics to OpenAI gpt-4o-mini."
@@ -26,6 +36,14 @@ NETWORK_ERROR = (
 
 INVALID_RESPONSE = (
     "The model returned a response that could not be read. No insights were generated."
+)
+
+QUOTA_EXCEEDED = (
+    "The OpenAI API quota was exceeded. Check your plan and billing details, then try again."
+)
+
+API_ERROR = (
+    "The OpenAI API returned an error. Check your key, plan, and billing, then try again."
 )
 
 PIPELINE_NOT_RUN = (
@@ -53,3 +71,9 @@ USING_KAGGLE_DOWNLOAD = "Downloaded dataset from the Kaggle API: {path}"
 VALIDATION_PASSED = "Validation passed: {rows} rows loaded."
 
 VALIDATION_FAILED = "Validation FAILED. Failing checks: {failures}"
+
+VALIDATION_PASSED_STAMP = (
+    "This is a final quality stamp determining that the database (DuckDB) is "
+    "stable, clean, and completely accurate—allowing you to proceed with peace "
+    "of mind to the next stage of the project (advanced analytics and AI models)."
+)

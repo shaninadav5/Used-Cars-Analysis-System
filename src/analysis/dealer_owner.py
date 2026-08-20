@@ -20,11 +20,18 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from src.analysis.style import DPI, FIGSIZE
 from src.common.paths import LISTINGS_TABLE, charts_dir
 
 MIN_CELL_N = 50
 CHART_FILENAME = "dealer_vs_owner.png"
 ANALYSIS_TITLE = "Dealer vs. Owner Price Gap"
+
+SQL_INTRO = (
+    "This query groups listing prices by seller type (dealer vs. owner) across "
+    "declared condition categories to quantify pricing disparities and expose "
+    "text-based classification biases in the listings."
+)
 
 CONDITION_ORDER = (
     "new",
@@ -176,7 +183,7 @@ def write_dealer_owner_chart(
     target.parent.mkdir(parents=True, exist_ok=True)
 
     frame = result.medians.copy()
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=FIGSIZE)
     if frame.empty:
         plt.text(0.5, 0.5, "No dealer/owner medians to plot", ha="center")
         plt.axis("off")
@@ -198,6 +205,6 @@ def write_dealer_owner_chart(
         plt.legend(title="Seller")
         plt.tight_layout()
 
-    plt.savefig(target, dpi=120, bbox_inches="tight")
+    plt.savefig(target, dpi=DPI, bbox_inches="tight")
     plt.close()
     return target

@@ -1,8 +1,5 @@
-"""Component 2 — original analysis (Phase 0 stub)."""
+"""Component 2 — original analysis: five questions, charts, Markdown report."""
 
-from src.common.messages import ANALYSIS_STUB
+from src.analysis.runner import run_analysis as run
 
-
-def run() -> int:
-    print(ANALYSIS_STUB)
-    return 0
+__all__ = ["run"]
