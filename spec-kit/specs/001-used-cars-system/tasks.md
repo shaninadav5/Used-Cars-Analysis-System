@@ -63,9 +63,9 @@
 - [x] T019 [US1] Implement chunked DuckDB load in `src/pipeline/load.py` (replace table, exclude `description`, dedupe across chunks)
 - [x] T020 [US1] Implement validators in `src/pipeline/validate.py` against the thresholds in `data-model.md`
 - [x] T020a [US1] Write the validation summary to `reports/pipeline_validation.md` and return a non-zero exit code on any failure (renderer, writer, and `exit_code` implemented; the CLI consumes them in T021)
-- [ ] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service
-- [ ] T022 [US1] Update README with Kaggle credentials, manual zip placement, and the pipeline run command
-- [ ] T022a [US1] Run the pipeline in Docker on the real dataset and screenshot the validation output
+- [x] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service (orchestration in `src/pipeline/runner.py`; exit codes 0 pass, 1 validation failed, 2 no dataset)
+- [x] T022 [US1] Update README with Kaggle credentials, manual zip placement, and the pipeline run command
+- [x] T022a [US1] Run the pipeline in Docker on the real dataset (426,880 read, 377,748 loaded, all checks passing, re-run reuses the local zip and rebuilds the table); screenshot of the validation output pending from the user
 
 **Checkpoint**: US1 is demonstrable independently
 

@@ -20,7 +20,10 @@ from typing import Callable, Mapping
 from src.common import messages
 from src.common.paths import find_raw_files, raw_dir
 
-KAGGLE_DATASET = "austinreese/craigslist-vehicles"
+# The API slug differs from the browser URL: the page at
+# /datasets/austinreese/craigslist-vehicles resolves to this identifier, and
+# asking the API for the URL slug returns 403, not 404.
+KAGGLE_DATASET = "austinreese/craigslist-carstrucks-data"
 KAGGLE_TOKEN_ENV = "KAGGLE_API_TOKEN"
 KAGGLE_USERNAME_ENV = "KAGGLE_USERNAME"
 KAGGLE_KEY_ENV = "KAGGLE_KEY"

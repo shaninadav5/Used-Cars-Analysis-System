@@ -217,6 +217,13 @@ def test_report_states_the_acquisition_source_and_log():
     assert "vehicles.csv" in text
 
 
+def test_report_explains_that_drop_counts_are_ordered():
+    """Without this the table reads as source-level condition counts."""
+    text = render_report(sample_report(), sample_load(), "local file")
+
+    assert "first rule that dropped it" in text
+
+
 def test_report_reports_rows_without_an_id():
     text = render_report(sample_report(), sample_load(), "local file")
 

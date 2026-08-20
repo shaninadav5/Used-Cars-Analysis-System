@@ -245,6 +245,10 @@ def render_report(
 
     lines += [
         "",
+        "Each row is counted once, by the first rule that dropped it, so these are "
+        "per-rule drops in the order applied rather than counts of every row in the "
+        "source matching each condition.",
+        "",
         f"Rows without an `id`: {stats.missing_ids:,}",
         "",
         "## Checks",

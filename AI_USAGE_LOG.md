@@ -205,6 +205,28 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 7: the real run in Docker (Cursor, Claude Opus 5)
+
+**Prompt intent:** Wire the CLI entry point, run the pipeline on the actual dataset in Docker, and update the docs (T021, T022, T022a).
+
+**AI produced:** `src/pipeline/runner.py` orchestrating acquire → load → validate with every stage injectable, `__main__.py` reduced to a `SystemExit(main())`, and 11 tests in `tests/unit/test_runner.py`. The Phase 0 pipeline stub and its test were deleted rather than left to rot.
+
+**Accepted:** three exit codes instead of a pass/fail bit — `0` valid, `1` loaded but a check failed, `2` no dataset — because Compose and a grader can distinguish "your data is bad" from "I found no data". Writing the report even when validation fails, since that is the only record of what went wrong.
+
+**The 403 investigation, which the AI initially misdiagnosed:** the first real run failed with `403 Forbidden` on the download. The AI's first hypothesis was a bad or truncated token, and it proposed falling back to a manual download. The user chose to investigate instead, which was the right call. Isolating the variables — an authenticated non-download call (`datasets list --mine`) succeeded, and file listing on an unrelated public dataset (`uciml/iris`) succeeded, so authentication was never broken — pointed at the dataset itself. A search revealed the real API identifier is `austinreese/craigslist-carstrucks-data`; the assignment's URL, `austinreese/craigslist-vehicles`, is the web page slug, and Kaggle answers an unknown slug with 403 rather than 404. Had the AI's advice been followed, the manual download would have "fixed" it while leaving the wrong constant in the code, and the API path would have stayed broken for every grader.
+
+**What no test could have caught:** the correct slug is only knowable from the live API, and the acquisition tests mock the downloader by design. The constant now carries a comment explaining why the URL and the API identifier differ.
+
+**Threshold verification promised in an earlier session and paid off here:** all 53 raw rows above the price ceiling were inspected. Every one is garbage — 1,111,111, 1,234,567, and values up to 3,736,928,711 — so the 1,000,000 ceiling stays. Rows without an `id` came out at exactly zero, settling the deduplication argument with evidence.
+
+**A reporting discrepancy the AI chased down rather than rounding over:** the raw scan found 53 rows above the ceiling but the report said 48. Rather than assume, a second query confirmed 5 of them were already dropped for a missing `year` or `manufacturer`, since rules apply in order. Both numbers are right for what they measure, and the report now says so in one sentence.
+
+**Verification:** `docker compose run --rm pipeline` → 426,880 read in 5 chunks, 377,748 loaded, all five checks PASS, exit 0. A second run skipped the download, reused the local zip, and produced 377,748 again rather than 755,496, which is the evidence that the table is replaced and not appended. 128 unit tests pass.
+
+**Still open:** the screenshot of the validation output has to come from the user; the AI's earlier attempt at automated UI capture in Phase 0 produced a misleading image and was discarded.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

@@ -16,7 +16,7 @@ This is the assignment-facing change plan (spec-kit). It translates `tasks.md` i
 
 **Exit:** `docker compose up app` shows the three-section UI; `pipeline` and `analysis` stubs exit 0. **Met 2026-08-20:** images built; stubs exit 0; `pytest` 3 passed in the `app` image; Streamlit HTTP 200 on port 8501.
 
-## Slice B — Foundational + Component 1 (pipeline)
+## Slice B — Foundational + Component 1 (pipeline) (complete)
 
 T009–T022a. Scoring: Downloading data and loading (15).
 
@@ -50,10 +50,13 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | 2026-08-20 | Spec kept astronomical prices, deferring the problem to five analyses | Added a documented `MAX_PRICE` ceiling of 1,000,000 with its own drop count. Threshold to be re-verified against the real price distribution in the first full run and raised with a logged change if it catches genuine collector cars. |
 | 2026-08-20 | Rows lacking an `id` were silently exempt from deduplication | Now counted and reported in the validation summary, so the assumption that `id` is always populated is proven rather than assumed. Fuzzy attribute matching was considered and rejected: genuine dealer listings share model, year, price, and region. |
 | 2026-08-20 | An odometer ceiling was proposed alongside the price ceiling | Deferred by user decision. `odometer` is optional and its extremes will be excluded per-analysis in the mileage work instead. |
+| 2026-08-20 | Per-rule drop counts read as source-level condition counts | A scan of the raw file found 53 prices above the ceiling where the report said 48; the difference is 5 rows already dropped for a missing `year` or `manufacturer`, since rules apply in order. Both numbers are correct for what they measure. The report now states that each row is counted once, by the first rule that dropped it. |
+| 2026-08-20 | Price ceiling of 1,000,000 was an untested guess | Verified against the real dataset and kept. All 53 rows above it are garbage (1,111,111, 1,234,567, values in the billions), so no genuine collector car is lost. Rows without an `id` confirmed at zero, settling the dedup concern with evidence. Recorded in data-model.md. |
+| 2026-08-20 | Dataset identifier was taken from the browser URL | `austinreese/craigslist-vehicles` is the web page slug; the API identifier is `austinreese/craigslist-carstrucks-data`. Kaggle answers an unknown slug with 403, which read as a credentials or consent problem and cost an investigation. Confirmed by listing files for both slugs with the same token: the URL slug 403s, the real one returns `vehicles.csv` at 1,447,955,215 bytes. No unit test can catch this — the correct value is only knowable from the live API — so the constant now carries a comment recording why the two differ. |
 | 2026-08-20 | Spec assumed Kaggle issues a username and key pair | Kaggle's settings page now issues a single `KAGGLE_API_TOKEN` and labels the pair "Legacy API Credentials", so a user following the spec had no such pair to enter. Credential detection accepts either form, and the client pin moved from `kaggle==1.7.4.5` to `2.2.4`, the line that reads the token. `dataset_download_files` is unchanged between the two, so the download call was untouched. Found by the user against the live Kaggle UI, not by the tests, which mock the downloader. |
 | 2026-08-20 | Validation raised instead of reporting when `price` was not numeric | Reading `min(price)` from a VARCHAR column returned strings and the threshold comparison aborted the run, so a schema fault produced a stack trace rather than a named failing check. The price checks now fail with the offending column type and the run still writes a report. Caught by a test that loads a deliberately mistyped table. |
 | 2026-08-20 | First cleaning implementation rounded `year` to satisfy the integer cast | Rounding invented a model year the listing never stated (`2014.7` → `2015`), contradicting the spec's rule against inventing values, and an out-of-range value would overflow the cast and abort the run. Now a fractional or out-of-range year is treated as missing, so the required-field rule drops the row. Recorded in spec.md, data-model.md. |
 
 ## Next change
 
-Do not start US1 until Slice A exit criteria are met and T009–T012 (foundational) are specified as the next implementation slice.
+Slice C (US2). Before any SQL is written, complete the originality check against the Kaggle dataset page and its public notebooks, and record the banned well-trodden analyses. Only then freeze the five questions in the spec.

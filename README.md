@@ -4,7 +4,7 @@ End-to-end analysis of the [Craigslist Used Cars dataset](https://www.kaggle.com
 
 Development follows **Spec-Driven Development** with [GitHub spec-kit](https://github.com/github/spec-kit).
 
-> **Status (Phase 0 complete):** SDD artifacts and a Compose shell are verified. Open http://localhost:8501 after `docker compose up app`. Download/load, analyses, and live OpenAI calls are **not** implemented yet.
+> **Status (Phase 1 complete):** the `pipeline` service downloads, cleans, loads, and validates for real — 426,880 source rows in, 377,748 loaded, all five checks passing. The five analyses and the live OpenAI calls are **not** implemented yet; `analysis` and `app` are still shells.
 
 ## Spec-kit / SDD
 
@@ -24,33 +24,50 @@ The spec-kit CLI also created `.specify/` (templates, scripts, constitution memo
 2. **`analysis`** — five original SQL analyses, charts, Markdown report  
 3. **`app`** — Streamlit UI (report + **Generate Insights**)
 
-DuckDB is in-process (no database server). File path (later): `data/processed/vehicles.duckdb`.
+DuckDB is in-process (no database server), at `data/processed/vehicles.duckdb`.
 
 ## Prerequisites
 
 - Docker Desktop (Compose v2), **running**
 - Git
-- Later: Kaggle account **or** a manual dataset zip/CSV; OpenAI API key
+- A Kaggle API token **or** a manually downloaded dataset zip/CSV
+- About 2 GB of free disk: a 275 MB download that unpacks to a 1.45 GB CSV
+- Later: an OpenAI API key for the insights button
 
 If `docker compose` says `Docker Desktop is unable to start`, open Docker Desktop from the Start menu and wait until it is healthy, then retry.
 
-## Run (Phase 0 shell)
+## Run the pipeline
 
 ```powershell
-copy .env.example .env
+copy .env.example .env   # then put your KAGGLE_API_TOKEN in .env
+docker compose run --rm pipeline
+```
+
+No Kaggle token? Download the dataset from the
+[dataset page](https://www.kaggle.com/datasets/austinreese/craigslist-vehicles)
+and drop the `.zip` or `.csv` into `data/raw/` instead. An existing file always
+wins over the API, so the ~275 MB download happens at most once; later runs
+reuse it and rebuild the table from scratch.
+
+Expect roughly a minute of loading after the download. The run prints each
+validation check and writes [`reports/pipeline_validation.md`](reports/pipeline_validation.md).
+
+Exit codes: `0` loaded and valid, `1` loaded but a check failed, `2` no dataset
+available.
+
+## Run the UI
+
+```powershell
 docker compose up --build app
 ```
 
-Open http://localhost:8501
-
-Stubs for the other components:
+Open http://localhost:8501. The analysis service is still a stub:
 
 ```powershell
-docker compose run --rm pipeline
 docker compose run --rm analysis
 ```
 
-**Later run order (when implemented):** pipeline → analysis → `docker compose up app`.
+**Run order:** `pipeline` → `analysis` → `app`.
 
 ## Tests
 

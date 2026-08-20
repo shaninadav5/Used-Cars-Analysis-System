@@ -7,12 +7,6 @@ from src.common.messages import (
     NETWORK_ERROR,
     PIPELINE_STUB,
 )
-from src.pipeline import run as run_pipeline
-
-
-def test_pipeline_stub_prints_and_succeeds(capsys):
-    assert run_pipeline() == 0
-    assert PIPELINE_STUB in capsys.readouterr().out
 
 
 def test_analysis_stub_prints_and_succeeds(capsys):

@@ -74,7 +74,11 @@ All checks pass → print summary, exit 0. Any check fails → name the failing 
 
 Written to `reports/pipeline_validation.md` on every run: acquisition source used, rows read, rows dropped per cleaning rule (including implausible prices as their own line), rows lacking an `id`, final row count, price range, and each check with pass/fail. This is the evidence artifact for the pipeline component.
 
-The price ceiling is re-verified during the first full run: the report states how many rows exceeded it so the threshold can be raised, and the change logged, if it turns out to catch genuine collector cars.
+The price ceiling was re-verified against the real dataset on 2026-08-20 and is **kept at 1,000,000**. Of 426,880 source rows, 53 carried a price above the ceiling and every one is data entry garbage rather than a collector car: the smallest are the repeated-digit and keypad-sequence values 1,111,111 and 1,234,567, and the largest run into the billions (3,736,928,711), which are phone numbers or overflowed integers. Seven listings sit at exactly 1,000,000 and are kept, per the inclusive rule.
+
+The pipeline reported 48 of those 53, because rules apply in order and 5 of the rows were already dropped for a missing `year` or `manufacturer`. Per-rule counts in the report are therefore drops attributable to each rule in sequence, not counts of every source row matching each condition; the report states this.
+
+Rows without an `id` were also confirmed at **zero**, settling the deduplication concern with evidence instead of an assumption.
 
 ## Derived / ephemeral entities
 
