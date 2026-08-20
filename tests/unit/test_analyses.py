@@ -11,6 +11,12 @@ from src.analysis.price_per_mile import (
     high_mileage_sql,
     write_price_per_mile_chart,
 )
+from src.analysis.state_premium import (
+    ANALYSIS_TITLE as STATE_PREMIUM_TITLE,
+    compute_state_premium,
+    premium_sql,
+    write_state_premium_chart,
+)
 from src.analysis.tipping_age import (
     ANALYSIS_TITLE,
     compute_tipping_points,
@@ -270,3 +276,90 @@ def test_price_per_mile_chart_is_written(connection, tmp_path):
 
 def test_price_per_mile_title_matches_the_frozen_name():
     assert PRICE_PER_MILE_TITLE == "Price-per-Mile by Drivetrain"
+
+
+def _f150(state, year, odometer, price, model="f-150", n=4):
+    return [
+        {
+            "manufacturer": "ford",
+            "model": model,
+            "state": state,
+            "year": year,
+            "odometer": odometer,
+            "price": price,
+        }
+        for _ in range(n)
+    ]
+
+
+def test_f150_name_variants_match_and_f250_does_not(connection):
+    rows = _f150("CA", 2018, 60000, 30000, model="f-150")
+    rows += _f150("CA", 2018, 60000, 30000, model="f150 lariat")
+    rows += _f150("CA", 2018, 60000, 30000, model="F 150")
+    rows += _f150("CA", 2018, 60000, 99999, model="f-250")
+    load_rows(connection, rows)
+
+    result = compute_state_premium(connection, min_n=3)
+
+    assert list(result.states["state"]) == ["CA"]
+    assert int(result.states["n"].iloc[0]) == 12
+
+
+def test_same_year_and_mileage_price_gap_is_the_premium(connection):
+    rows = _f150("CA", 2018, 60000, 40000, n=5)
+    rows += _f150("TX", 2018, 60000, 30000, n=5)
+    load_rows(connection, rows)
+
+    result = compute_state_premium(connection, min_n=3)
+    by_state = {
+        row.state: float(row.median_premium)
+        for row in result.states.itertuples(index=False)
+    }
+
+    assert by_state["CA"] == pytest.approx(40000 / 35000 - 1)
+    assert by_state["TX"] == pytest.approx(30000 / 35000 - 1)
+    assert "CA" in result.kpi_value
+    assert "+" in result.kpi_value
+
+
+def test_mix_of_new_and_old_trucks_is_not_a_raw_state_average(connection):
+    """CA lists only new trucks, TX only old ones; within each cell they match."""
+    rows = _f150("CA", 2019, 20000, 45000, n=5)
+    rows += _f150("TX", 2010, 180000, 15000, n=5)
+    load_rows(connection, rows)
+
+    result = compute_state_premium(connection, min_n=3)
+
+    assert result.states["median_premium"].abs().max() == pytest.approx(0.0)
+
+
+def test_states_below_the_sample_floor_are_omitted(connection):
+    rows = _f150("CA", 2018, 60000, 30000, n=5)
+    rows += _f150("WY", 2018, 60000, 50000, n=2)
+    load_rows(connection, rows)
+
+    result = compute_state_premium(connection, min_n=4)
+
+    assert list(result.states["state"]) == ["CA"]
+
+
+def test_state_premium_sql_is_what_runs(connection):
+    load_rows(connection, _f150("CA", 2018, 60000, 30000, n=1))
+    sql = premium_sql(min_n=1)
+
+    assert "f150%" in sql
+    assert "national_cell_median" in sql
+    connection.execute(sql).fetchdf()
+
+
+def test_state_premium_chart_is_written(connection, tmp_path):
+    load_rows(connection, _f150("CA", 2018, 60000, 40000) + _f150("TX", 2018, 60000, 30000))
+    result = compute_state_premium(connection, min_n=3)
+    path = write_state_premium_chart(result, tmp_path / "state_premium.png")
+
+    assert path.exists()
+    assert path.stat().st_size > 0
+
+
+def test_state_premium_title_matches_the_frozen_name():
+    assert STATE_PREMIUM_TITLE == "State Model Premium"

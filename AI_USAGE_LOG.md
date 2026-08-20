@@ -263,6 +263,18 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 2 analysis 3: F-150 state premium (Cursor, Grok 4.6)
+
+**Prompt intent:** Confirm the State Model Premium write-up for analysis 3 and implement it.
+
+**Accepted as written, with the control already frozen:** year × mileage buckets in SQL, not a regression; F-150 name normalized so `f-150`, `f150`, and `f 150` match; 30 listings per state.
+
+**AI produced:** `src/analysis/state_premium.py` and tests including one that a mix of new CA trucks and old TX trucks does *not* create a fake CA premium.
+
+**Verification:** 23 tests. Real warehouse KPI: Utah +12.8% (n=57), Maryland −13.9% (n=88). Mountain/west states sit above the controlled national median; several Great Lakes and Mid-Atlantic states sit below. That is not “California is expensive because it lists different cars.”
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
