@@ -134,6 +134,25 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 4: acquisition (Cursor, Claude Opus 5)
+
+**Prompt intent:** Implement `src/pipeline/acquire.py` — the pure source resolver plus the Kaggle download wrapper — tested with mocks and no network (T016a, T017).
+
+**AI produced:** `resolve_source()` as a pure function over two booleans returning a source plus a human-readable reason; `has_kaggle_credentials()` accepting an injected environment; `download_from_kaggle()`; and `acquire_dataset()` implementing the chain with an injectable `downloader` so tests never touch the network. `DatasetUnavailableError` carries the whole log so the user sees why each link failed. 16 tests in `tests/unit/test_acquire.py`.
+
+**Accepted:** Dependency injection for the downloader and the environment instead of monkeypatching internals — the tests read as behavior, not as implementation details.
+
+**Non-obvious decisions made while writing:**
+
+- `import kaggle` authenticates as an import side effect and raises when credentials are absent, which would have broken the manual-file path for anyone without a Kaggle account. The import is therefore inside the download function, where the failure is caught like any other download error.
+- A download that "succeeds" but leaves no usable file is treated as a failure. Without this the pipeline would continue into loading with nothing to load.
+- After a failed download the raw directory is re-checked, so a file from an earlier run is still usable. Tested with a downloader that writes a file and *then* raises, which is what a 403-after-partial-write looks like.
+- Empty files never count as a dataset (`find_raw_files` from step 2), so an interrupted download is not mistaken for data.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 77 passed. No network in any test; the real Kaggle client is never imported during the suite.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
