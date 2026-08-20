@@ -61,4 +61,4 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 ## Next change
 
-Slice C analysis 4: dealer vs owner median gap from the listing URL. Analyses 5 and the Markdown report remain.
+Slice C analysis 5: title–condition mismatch. Then the Markdown report and Streamlit tab.

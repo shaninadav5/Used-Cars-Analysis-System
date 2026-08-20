@@ -275,6 +275,16 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 2 analysis 4: dealer vs owner price gap (Cursor, Grok 4.6)
+
+**Prompt intent:** Confirm the Dealer vs. Owner write-up and implement it.
+
+**Accepted:** Seller from `/ctd/` vs `/cto/` in the URL; missing condition kept; KPI is the average percent gap at condition levels that have both sides. Did not pair every model: that would empty most cells. Condition is the control the question named.
+
+**Verification:** 30 tests. Real warehouse: +103.3% average dealer tax, but that average is not uniform — excellent +30.6%, fair +29.6%, good +372.5%, like new −0.8%, missing +188.1%, new 0.0%. Salvage had owners only, so it is excluded from the tax. The leftover gap at excellent/fair is the interesting dealer tax; the huge “good” and “missing” gaps still mix different inventory inside a vague label.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

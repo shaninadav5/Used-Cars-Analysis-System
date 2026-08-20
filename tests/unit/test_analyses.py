@@ -4,6 +4,12 @@ import duckdb
 import pandas as pd
 import pytest
 
+from src.analysis.dealer_owner import (
+    ANALYSIS_TITLE as DEALER_OWNER_TITLE,
+    compute_dealer_owner,
+    dealer_tax_sql,
+    write_dealer_owner_chart,
+)
 from src.analysis.price_per_mile import (
     ANALYSIS_TITLE as PRICE_PER_MILE_TITLE,
     HIGH_MILEAGE_BUCKET,
@@ -363,3 +369,81 @@ def test_state_premium_chart_is_written(connection, tmp_path):
 
 def test_state_premium_title_matches_the_frozen_name():
     assert STATE_PREMIUM_TITLE == "State Model Premium"
+
+
+def _listing(url, price, condition=None, n=4):
+    return [{"url": url, "price": price, "condition": condition} for _ in range(n)]
+
+
+def test_cto_and_ctd_are_read_from_the_url(connection):
+    rows = _listing("https://x.craigslist.org/cto/d/car/1.html", 10000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/car/2.html", 13000, "good")
+    load_rows(connection, rows)
+
+    result = compute_dealer_owner(connection, min_n=3)
+    tax = float(result.taxes["dealer_tax"].iloc[0])
+
+    assert tax == pytest.approx(13000 / 10000 - 1)
+    assert result.kpi_value.startswith("+")
+
+
+def test_missing_condition_is_kept_as_its_own_group(connection):
+    rows = _listing("https://x.craigslist.org/cto/d/a/1.html", 8000, None)
+    rows += _listing("https://x.craigslist.org/ctd/d/a/2.html", 12000, None)
+    rows += _listing("https://x.craigslist.org/cto/d/a/3.html", 8000, "")
+    load_rows(connection, rows)
+
+    result = compute_dealer_owner(connection, min_n=3)
+
+    assert list(result.taxes["condition_label"]) == ["missing"]
+
+
+def test_a_url_that_is_neither_cto_nor_ctd_is_ignored(connection):
+    rows = _listing("https://x.craigslist.org/cto/d/a/1.html", 10000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/a/2.html", 12000, "good")
+    rows += _listing("https://example.com/other/1.html", 99999, "good")
+    load_rows(connection, rows)
+
+    result = compute_dealer_owner(connection, min_n=3)
+
+    assert int(result.medians["n"].sum()) == 8
+
+
+def test_dealer_tax_averages_only_conditions_with_both_sides(connection):
+    rows = _listing("https://x.craigslist.org/cto/d/a/1.html", 10000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/a/2.html", 15000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/a/3.html", 40000, "excellent")
+    load_rows(connection, rows)
+
+    result = compute_dealer_owner(connection, min_n=3)
+
+    assert list(result.taxes["condition_label"]) == ["good"]
+    assert "excellent" not in result.kpi_value
+
+
+def test_dealer_owner_sql_is_what_runs(connection):
+    load_rows(
+        connection,
+        _listing("https://x.craigslist.org/cto/d/a/1.html", 10000, "good", n=1),
+    )
+    sql = dealer_tax_sql(min_n=1)
+
+    assert "/ctd/" in sql
+    assert "/cto/" in sql
+    assert "missing" in sql
+    connection.execute(sql).fetchdf()
+
+
+def test_dealer_owner_chart_is_written(connection, tmp_path):
+    rows = _listing("https://x.craigslist.org/cto/d/a/1.html", 10000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/a/2.html", 13000, "good")
+    load_rows(connection, rows)
+    result = compute_dealer_owner(connection, min_n=3)
+    path = write_dealer_owner_chart(result, tmp_path / "dealer.png")
+
+    assert path.exists()
+    assert path.stat().st_size > 0
+
+
+def test_dealer_owner_title_matches_the_frozen_name():
+    assert DEALER_OWNER_TITLE == "Dealer vs. Owner Price Gap"

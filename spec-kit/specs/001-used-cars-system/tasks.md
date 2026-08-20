@@ -79,7 +79,7 @@
 
 ### Tests for User Story 2
 
-- [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (analyses 1–3 covered; 4–5 still open)
+- [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (analyses 1–4 covered; 5 still open)
 - [ ] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
 
 ### Implementation for User Story 2
@@ -88,7 +88,7 @@
 - [x] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/` (`tipping_age.py`: From Depreciation to Appreciation — minimum-price trough)
 - [x] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/` (`price_per_mile.py`: dollars-per-mile by drivetrain in mileage buckets)
 - [x] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/` (`state_premium.py`: F-150 premium vs national cell median by state)
-- [ ] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/`
+- [x] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/` (`dealer_owner.py`: dealer tax from `/ctd/` vs `/cto/` at the same condition)
 - [ ] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/`
 - [ ] T031 [US2] Implement Markdown report writer `src/analysis/report.py`
 - [ ] T032 [US2] Wire `analysis` Compose service and Streamlit report tab
