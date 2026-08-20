@@ -47,7 +47,7 @@
 
 **Decision:** Freeze these five questions (2026-08-20). They replace the earlier candidates.
 
-1. When older cars start getting more expensive (turning year of median price vs year, by manufacturer).
+1. From Depreciation to Appreciation: Minimum-Price Trough Analysis for Older Vehicles (trough year of median price vs year, by manufacturer).
 2. Price-per-mile by drivetrain inside mileage buckets.
 3. State residual premium for Ford F-150 after year × mileage buckets.
 4. Dealer vs owner median gap from `/cto/` vs `/ctd/` in the URL, missing condition kept.

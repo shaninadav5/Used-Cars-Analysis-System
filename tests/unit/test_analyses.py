@@ -1,10 +1,11 @@
-"""Unit tests for analysis 1: collector tipping age. Tiny in-memory DuckDB."""
+"""Unit tests for analysis 1: minimum-price trough for older vehicles."""
 
 import duckdb
 import pandas as pd
 import pytest
 
 from src.analysis.tipping_age import (
+    ANALYSIS_TITLE,
     compute_tipping_points,
     trough_sql,
     write_tipping_chart,
@@ -169,3 +170,9 @@ def test_explanation_names_the_trough(connection):
     assert "start getting more expensive" in result.explanation
     assert "1994" in result.explanation
     assert "chevrolet" in result.explanation
+
+
+def test_the_analysis_title_names_the_turn_from_depreciation_to_appreciation():
+    assert "Depreciation to Appreciation" in ANALYSIS_TITLE
+    assert "Minimum-Price Trough" in ANALYSIS_TITLE
+    assert "Older Vehicles" in ANALYSIS_TITLE

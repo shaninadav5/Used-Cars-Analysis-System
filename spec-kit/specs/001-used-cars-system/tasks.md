@@ -85,7 +85,7 @@
 ### Implementation for User Story 2
 
 - [x] T025 [US2] Re-check Kaggle page and public notebooks; replace any non-original candidate in spec.md (five questions frozen 2026-08-20; see research.md R5)
-- [x] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/` (`tipping_age.py`: interior trough of median price vs year)
+- [x] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/` (`tipping_age.py`: From Depreciation to Appreciation — minimum-price trough)
 - [ ] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/`
 - [ ] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/`
 - [ ] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/`

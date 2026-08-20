@@ -1,10 +1,9 @@
-"""Analysis 1: when older cars start getting more expensive.
+"""Analysis 1: From Depreciation to Appreciation — minimum-price trough.
 
-Public notebooks plot raw price vs year. This module asks a narrower question:
-for which manufacturers do older cars start getting more expensive, and in
-which manufacturing year does that begin? The turning year is the cheapest
-year on the brand's median-price curve, kept only when both an older year and
-a newer year cost more — a U, not a brand that only gets cheaper as it ages.
+The question is: for which manufacturers do older cars start getting more
+expensive, and in which manufacturing year does that begin? The trough is the
+cheapest year on the brand's median-price curve, kept only when both an older
+year and a newer year cost more — the turn from depreciation to appreciation.
 """
 
 from __future__ import annotations
@@ -26,6 +25,10 @@ MIN_LISTINGS_PER_YEAR = 25
 MIN_YEARS = 10
 MIN_TROUGH_AGE = 15
 CHART_FILENAME = "collector_tipping_age.png"
+ANALYSIS_TITLE = (
+    "From Depreciation to Appreciation: "
+    "Minimum-Price Trough Analysis for Older Vehicles"
+)
 MAX_CHART_BRANDS = 8
 
 
@@ -252,7 +255,10 @@ def write_tipping_chart(
             )
         plt.xlabel("Manufacturing year")
         plt.ylabel("Median listing price (USD)")
-        plt.title("When older cars start getting more expensive (marker = turning year)")
+        plt.title(
+            "From Depreciation to Appreciation:\n"
+            "Minimum-Price Trough Analysis for Older Vehicles"
+        )
         plt.legend(title="Manufacturer", bbox_to_anchor=(1.02, 1), loc="upper left")
         plt.tight_layout()
 

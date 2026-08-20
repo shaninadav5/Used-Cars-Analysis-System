@@ -26,7 +26,7 @@ T009–T022a. Scoring: Downloading data and loading (15).
 
 ## Slice C — Component 2 (original analysis)
 
-T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with collector tipping age.
+T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with the minimum-price trough for older vehicles.
 
 ## Slice D — Component 3 (AI insights)
 
