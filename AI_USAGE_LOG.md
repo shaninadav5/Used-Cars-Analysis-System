@@ -171,6 +171,22 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 6: post-load validation (Cursor, Claude Opus 5)
+
+**Prompt intent:** Implement `src/pipeline/validate.py` — the five checks from the validation contract in `data-model.md`, a Markdown summary written to `reports/pipeline_validation.md`, and a non-zero exit code when anything fails (T016, T016c, T020, T020a).
+
+**AI produced:** `validate()` returning a frozen `ValidationReport` of `Check(name, passed, detail)` records, `render_report()` building the evidence artifact, `write_report()`, and 16 tests in `tests/unit/test_validation.py`.
+
+**Accepted:** Running every check and collecting all failures instead of returning on the first one, so one run names every problem. Carrying a human-readable `detail` on each check, including the passing ones, so the report shows the actual observed minimum price rather than only "PASS". Deriving the exit code from the report rather than calling `sys.exit` inside the validator, which keeps it importable and testable and leaves the process decision to the CLI in step 7.
+
+**Bug the tests caught:** the validator itself crashed on the exact fault it exists to detect. Against a table where `price` was `VARCHAR`, `min(price)` returned a string and the threshold comparison raised `TypeError`, so a schema fault produced a stack trace and no report instead of a named failing check. The price checks now inspect the column type first and fail with the offending type in the detail. The test that found it asserts on the reported detail, not on an exception.
+
+**Other non-obvious decisions:** an empty table reports zero rows and fails, rather than raising on a missing table, so a load that cleaned everything away is still diagnosable. Type checks only assert on columns that are present and are lenient about width (any integer type for `year`, any float type for `price`), because the contract is about the kind of value, not DuckDB's exact choice — pinning `BIGINT` would make the suite fail on a harmless representation change.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 114 passed (18 acquire, 46 cleaning, 14 common, 17 load, 3 shell, 16 validation). Every fixture is a hand-built table; the largest is 300,000 generated rows from `range()`, which costs milliseconds and touches no dataset.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

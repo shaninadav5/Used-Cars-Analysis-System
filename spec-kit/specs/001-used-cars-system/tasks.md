@@ -51,18 +51,18 @@
 - [x] T013 [P] [US1] Unit tests for price filter (`price <= 0` dropped, drop count reported) in `tests/unit/test_cleaning.py`
 - [x] T014 [P] [US1] Unit tests for missing-value and duplicate rules, including keep-first per `id`, in `tests/unit/test_cleaning.py`
 - [x] T015 [P] [US1] Unit tests for type conversion helpers, including unparseable values becoming null in `tests/unit/test_cleaning.py`
-- [ ] T016 [P] [US1] Unit tests for validation checks (row-count floor, price min, key nulls, dtypes) and pass/fail aggregation in `tests/unit/test_validation.py`
+- [x] T016 [P] [US1] Unit tests for validation checks (row-count floor, price min, key nulls, dtypes) and pass/fail aggregation in `tests/unit/test_validation.py`
 - [x] T016a [P] [US1] Unit tests for the acquisition decision: local file present, credentials only, API failure then local file, neither available, in `tests/unit/test_acquire.py`
 - [x] T016b [P] [US1] Unit tests that the loader replaces (not appends) and excludes `description`, on a tiny in-memory DuckDB, in `tests/unit/test_load.py`
-- [ ] T016c [P] [US1] Unit test that the validation summary renderer includes every check and the acquisition source in `tests/unit/test_validation.py`
+- [x] T016c [P] [US1] Unit test that the validation summary renderer includes every check and the acquisition source in `tests/unit/test_validation.py`
 
 ### Implementation for User Story 1
 
 - [x] T017 [P] [US1] Implement acquisition fallback chain in `src/pipeline/acquire.py` (pure source resolver + Kaggle download wrapper + printed reason)
 - [x] T018 [P] [US1] Implement cleaners in `src/pipeline/clean.py` as pure functions returning cleaned frame plus drop counts
 - [x] T019 [US1] Implement chunked DuckDB load in `src/pipeline/load.py` (replace table, exclude `description`, dedupe across chunks)
-- [ ] T020 [US1] Implement validators in `src/pipeline/validate.py` against the thresholds in `data-model.md`
-- [ ] T020a [US1] Write the validation summary to `reports/pipeline_validation.md` and return a non-zero exit code on any failure
+- [x] T020 [US1] Implement validators in `src/pipeline/validate.py` against the thresholds in `data-model.md`
+- [x] T020a [US1] Write the validation summary to `reports/pipeline_validation.md` and return a non-zero exit code on any failure (renderer, writer, and `exit_code` implemented; the CLI consumes them in T021)
 - [ ] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service
 - [ ] T022 [US1] Update README with Kaggle credentials, manual zip placement, and the pipeline run command
 - [ ] T022a [US1] Run the pipeline in Docker on the real dataset and screenshot the validation output
