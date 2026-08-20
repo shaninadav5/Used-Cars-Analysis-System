@@ -4,6 +4,12 @@ import duckdb
 import pandas as pd
 import pytest
 
+from src.analysis.title_mismatch import (
+    ANALYSIS_TITLE as MISMATCH_TITLE,
+    compute_title_mismatch,
+    kpi_sql as mismatch_kpi_sql,
+    write_title_mismatch_chart,
+)
 from src.analysis.dealer_owner import (
     ANALYSIS_TITLE as DEALER_OWNER_TITLE,
     EXPLANATION as DEALER_OWNER_EXPLANATION,
@@ -461,3 +467,75 @@ def test_dealer_owner_explanation_says_the_tax_is_not_uniform(connection):
     assert "not uniform" in result.explanation
     assert "Good" in result.explanation
     assert "Missing" in result.explanation
+
+
+def _mismatch_row(manufacturer, condition, title_status, price=10000, n=4):
+    return [
+        {
+            "manufacturer": manufacturer,
+            "condition": condition,
+            "title_status": title_status,
+            "price": price,
+        }
+        for _ in range(n)
+    ]
+
+
+def test_salvage_listed_as_excellent_counts_as_a_mismatch(connection):
+    rows = _mismatch_row("ford", "excellent", "clean", n=8)
+    rows += _mismatch_row("ford", "excellent", "salvage", n=2)
+    load_rows(connection, rows)
+
+    result = compute_title_mismatch(connection, min_n=3)
+
+    assert result.kpi_value.startswith("20.00%")
+    assert "2 of 10" in result.kpi_value.replace(",", "")
+
+
+def test_rebuilt_like_new_counts_and_missing_condition_does_not(connection):
+    rows = _mismatch_row("toyota", "like new", "rebuilt", n=4)
+    rows += _mismatch_row("toyota", "like new", "clean", n=6)
+    rows += _mismatch_row("toyota", None, "salvage", n=20)
+    load_rows(connection, rows)
+
+    result = compute_title_mismatch(connection, min_n=3)
+    premium_n = int(result.kpi_row["premium_n"].iloc[0])
+    mismatch_n = int(result.kpi_row["mismatch_n"].iloc[0])
+
+    assert premium_n == 10
+    assert mismatch_n == 4
+
+
+def test_clean_excellent_is_not_suspicious(connection):
+    load_rows(connection, _mismatch_row("honda", "excellent", "clean", n=8))
+
+    result = compute_title_mismatch(connection, min_n=3)
+
+    assert int(result.kpi_row["mismatch_n"].iloc[0]) == 0
+    assert result.kpi_value.startswith("0.00%")
+
+
+def test_mismatch_sql_is_what_runs(connection):
+    load_rows(connection, _mismatch_row("ford", "excellent", "clean", n=1))
+    sql = mismatch_kpi_sql()
+
+    assert "salvage" in sql
+    assert "excellent" in sql
+    connection.execute(sql).fetchdf()
+
+
+def test_mismatch_chart_is_written(connection, tmp_path):
+    load_rows(
+        connection,
+        _mismatch_row("ford", "excellent", "clean")
+        + _mismatch_row("ford", "excellent", "salvage"),
+    )
+    result = compute_title_mismatch(connection, min_n=3)
+    path = write_title_mismatch_chart(result, tmp_path / "mismatch.png")
+
+    assert path.exists()
+    assert path.stat().st_size > 0
+
+
+def test_mismatch_title_matches_the_frozen_name():
+    assert MISMATCH_TITLE == "Title-Condition Mismatch Analysis"

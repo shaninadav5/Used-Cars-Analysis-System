@@ -61,4 +61,4 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 ## Next change
 
-Slice C analysis 5: title–condition mismatch. Then the Markdown report and Streamlit tab.
+Slice C report: write `reports/original_analysis.md` plus five charts, wire the analysis Compose service and the Streamlit report tab (T031–T032).

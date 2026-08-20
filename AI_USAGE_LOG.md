@@ -293,6 +293,16 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 2 analysis 5: title-condition mismatch (Cursor, Grok 4.6)
+
+**Prompt intent:** Confirm the mismatch write-up and implement it.
+
+**Accepted:** KPI is salvage/rebuilt share among excellent and like-new listings. Chart is a title × condition count heatmap, not a salvage-price scatter (already rejected as unreadable).
+
+**Verification:** 37 tests. Real warehouse: 4.12% (4,547 of 110,443 premium listings). Subaru 8.7% and Honda 8.5% are the highest manufacturer rates with enough sample. Salvage listed as excellent: 833 rows; rebuilt as excellent: 2,732.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
