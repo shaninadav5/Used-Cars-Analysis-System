@@ -24,6 +24,7 @@ def test_defaults_are_relative_to_working_directory(monkeypatch):
     assert paths.reports_dir() == Path("reports")
     assert paths.validation_report_path() == Path("reports/pipeline_validation.md")
     assert paths.analysis_report_path() == Path("reports/original_analysis.md")
+    assert paths.last_insights_path() == Path("reports/last_insights.json")
 
 
 def test_env_overrides_redirect_data_and_reports(temp_paths):

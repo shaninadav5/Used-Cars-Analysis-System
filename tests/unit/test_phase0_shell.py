@@ -1,26 +1,34 @@
-from src.analysis import run as run_analysis
 from src.common.messages import (
+    ANALYSIS_NOT_RUN,
     ANALYSIS_STUB,
     INSIGHTS_STUB,
     INVALID_RESPONSE,
+    API_ERROR,
     MISSING_API_KEY,
     NETWORK_ERROR,
     PIPELINE_STUB,
+    QUOTA_EXCEEDED,
+    VALIDATION_NOT_RUN,
+    VALIDATION_PASSED_STAMP,
 )
-
-
-def test_analysis_stub_prints_and_succeeds(capsys):
-    assert run_analysis() == 0
-    assert ANALYSIS_STUB in capsys.readouterr().out
 
 
 def test_user_messages_are_non_empty():
     for text in (
         PIPELINE_STUB,
         ANALYSIS_STUB,
+        ANALYSIS_NOT_RUN,
+        VALIDATION_NOT_RUN,
         INSIGHTS_STUB,
         MISSING_API_KEY,
         NETWORK_ERROR,
         INVALID_RESPONSE,
+        QUOTA_EXCEEDED,
+        API_ERROR,
+        VALIDATION_PASSED_STAMP,
     ):
         assert isinstance(text, str) and text.strip()
+
+
+def test_validation_not_run_message_is_actionable():
+    assert "docker compose run --rm pipeline" in VALIDATION_NOT_RUN
