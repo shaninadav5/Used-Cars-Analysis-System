@@ -21,7 +21,7 @@
 
 ## R3. Dataset acquisition
 
-**Decision:** A fallback chain rather than a single mode. Reuse an existing `data/raw/` file first; otherwise try the Kaggle API (`KAGGLE_USERNAME` / `KAGGLE_KEY`); if the API attempt fails, re-check `data/raw/`; otherwise exit non-zero with instructions. Never commit the dataset.
+**Decision:** A fallback chain rather than a single mode. Reuse an existing `data/raw/` file first; otherwise try the Kaggle API (`KAGGLE_API_TOKEN`, or the legacy `KAGGLE_USERNAME` / `KAGGLE_KEY` pair); if the API attempt fails, re-check `data/raw/`; otherwise exit non-zero with instructions. Never commit the dataset.
 
 **Why:** Assignment allows API or manual, and graders may lack Kaggle. Checking the local file first avoids re-downloading ~1.5 GB on every run, which "API first" would do. Behavior for a grader without credentials is identical either way.
 

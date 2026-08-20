@@ -7,6 +7,7 @@ services:
       - path: .env
         required: false
     environment:
+      KAGGLE_API_TOKEN: ${KAGGLE_API_TOKEN:-}
       KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
       KAGGLE_KEY: ${KAGGLE_KEY:-}
     volumes:

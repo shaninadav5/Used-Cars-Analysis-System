@@ -5,6 +5,7 @@ import pytest
 from src.common import messages, paths
 from src.pipeline.acquire import (
     KAGGLE_KEY_ENV,
+    KAGGLE_TOKEN_ENV,
     KAGGLE_USERNAME_ENV,
     Acquisition,
     DatasetUnavailableError,
@@ -19,6 +20,7 @@ from src.pipeline.acquire import (
 def raw(tmp_path, monkeypatch):
     """Point data/ at a temp directory and clear Kaggle credentials."""
     monkeypatch.setenv(paths.DATA_DIR_ENV, str(tmp_path / "data"))
+    monkeypatch.delenv(KAGGLE_TOKEN_ENV, raising=False)
     monkeypatch.delenv(KAGGLE_USERNAME_ENV, raising=False)
     monkeypatch.delenv(KAGGLE_KEY_ENV, raising=False)
     paths.ensure_dirs()
@@ -67,6 +69,8 @@ def test_every_decision_explains_itself():
     "environment",
     [
         {},
+        {KAGGLE_TOKEN_ENV: ""},
+        {KAGGLE_TOKEN_ENV: "   "},
         {KAGGLE_USERNAME_ENV: "someone"},
         {KAGGLE_KEY_ENV: "abc123"},
         {KAGGLE_USERNAME_ENV: "someone", KAGGLE_KEY_ENV: "   "},
@@ -77,10 +81,29 @@ def test_incomplete_credentials_are_not_credentials(environment):
     assert has_kaggle_credentials(environment) is False
 
 
-def test_both_credentials_present():
+def test_the_single_api_token_is_enough_on_its_own():
+    assert has_kaggle_credentials({KAGGLE_TOKEN_ENV: "abc123"})
+
+
+def test_the_legacy_username_and_key_pair_still_counts():
     assert has_kaggle_credentials(
         {KAGGLE_USERNAME_ENV: "someone", KAGGLE_KEY_ENV: "abc123"}
     )
+
+
+def test_a_token_alone_reaches_the_kaggle_branch(raw, monkeypatch):
+    """A user with only the new token must not be told to fill data/raw/."""
+    monkeypatch.setenv(KAGGLE_TOKEN_ENV, "abc123")
+    calls = []
+
+    def downloader(destination):
+        calls.append(destination)
+        write_dataset(destination)
+
+    result = acquire_dataset(downloader=downloader)
+
+    assert calls == [raw]
+    assert result.source is Source.KAGGLE_API
 
 
 def test_existing_file_is_reused_without_downloading(raw):

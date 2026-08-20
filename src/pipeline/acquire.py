@@ -21,6 +21,7 @@ from src.common import messages
 from src.common.paths import find_raw_files, raw_dir
 
 KAGGLE_DATASET = "austinreese/craigslist-vehicles"
+KAGGLE_TOKEN_ENV = "KAGGLE_API_TOKEN"
 KAGGLE_USERNAME_ENV = "KAGGLE_USERNAME"
 KAGGLE_KEY_ENV = "KAGGLE_KEY"
 
@@ -53,8 +54,18 @@ class DatasetUnavailableError(RuntimeError):
 
 
 def has_kaggle_credentials(environment: Mapping[str, str] | None = None) -> bool:
-    """True when both Kaggle variables are set to something non-blank."""
+    """True when Kaggle can authenticate from the environment.
+
+    Kaggle's settings page now issues a single ``KAGGLE_API_TOKEN``. The
+    username and key pair still works and is what the settings page calls
+    "Legacy API Credentials", so both forms are accepted; the client tries the
+    token first and falls back to the pair.
+    """
     env = os.environ if environment is None else environment
+
+    if env.get(KAGGLE_TOKEN_ENV, "").strip():
+        return True
+
     return all(env.get(name, "").strip() for name in (KAGGLE_USERNAME_ENV, KAGGLE_KEY_ENV))
 
 

@@ -14,7 +14,7 @@ These items were ambiguous in the assignment text and are now frozen so planning
 
 | Topic | Decision |
 | --- | --- |
-| Dataset acquisition | Fallback chain, in order: (1) reuse a usable CSV/zip already under `data/raw/`; (2) download via Kaggle API when `KAGGLE_USERNAME` and `KAGGLE_KEY` are set; (3) if the API attempt fails for any reason, re-check `data/raw/`; (4) otherwise exit non-zero naming the directory to fill and the two variables to set |
+| Dataset acquisition | Fallback chain, in order: (1) reuse a usable CSV/zip already under `data/raw/`; (2) download via Kaggle API when `KAGGLE_API_TOKEN` is set, or the legacy `KAGGLE_USERNAME` and `KAGGLE_KEY` pair; (3) if the API attempt fails for any reason, re-check `data/raw/`; (4) otherwise exit non-zero naming the directory to fill and the variable to set |
 | Local file precedence | An existing raw file is reused without a network call. The pipeline MUST NOT re-download a multi-gigabyte file on every run |
 | Acquisition transparency | The pipeline MUST print which source it used (local file or Kaggle API) and, on fallback, why the API attempt failed |
 | DuckDB location | File `data/processed/vehicles.duckdb` on a host bind mount shared by Compose services |

@@ -66,7 +66,8 @@ See `.env.example`. Do not commit `.env`, Kaggle JSON, or the raw dataset.
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `KAGGLE_USERNAME` / `KAGGLE_KEY` | pipeline | Optional. Without them, place the dataset zip or CSV in `data/raw/` yourself |
+| `KAGGLE_API_TOKEN` | pipeline | Optional. One token from [Kaggle API settings](https://www.kaggle.com/settings/api) ("Generate New Token"). Without it, place the dataset zip or CSV in `data/raw/` yourself |
+| `KAGGLE_USERNAME` / `KAGGLE_KEY` | pipeline | Legacy alternative to the token, from a `kaggle.json` created under "Legacy API Credentials". Set either form, not both |
 | `OPENAI_API_KEY` | Generate Insights (later) | Required only for the AI insights button |
 | `UC_DATA_DIR` | all | Optional override for the `data/` root; used by unit tests |
 | `UC_REPORTS_DIR` | all | Optional override for the `reports/` root |

@@ -35,12 +35,13 @@ PIPELINE_NOT_RUN = (
 
 DATASET_NOT_FOUND = (
     "No dataset available. Either download the Craigslist vehicles dataset and "
-    "place the .csv or .zip in data/raw/, or set KAGGLE_USERNAME and KAGGLE_KEY "
-    "in .env so the pipeline can download it."
+    "place the .csv or .zip in data/raw/, or set KAGGLE_API_TOKEN in .env "
+    "(from https://www.kaggle.com/settings/api) so the pipeline can download it."
 )
 
 KAGGLE_CREDENTIALS_MISSING = (
-    "KAGGLE_USERNAME and KAGGLE_KEY are not set, so the Kaggle API was skipped."
+    "KAGGLE_API_TOKEN is not set (nor the legacy KAGGLE_USERNAME and "
+    "KAGGLE_KEY pair), so the Kaggle API was skipped."
 )
 
 KAGGLE_DOWNLOAD_FAILED = "Kaggle download failed: {reason}"

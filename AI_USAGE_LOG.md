@@ -187,6 +187,24 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Kaggle now issues one token, not a username and key (Cursor, Claude Opus 5)
+
+**Prompt intent:** The user reported that Kaggle gave them only a `KAGGLE_API_TOKEN`, not the username and key the spec asked for, and asked for the code to use it.
+
+**What the AI got wrong first:** it had told the user with unwarranted confidence that "the API token *is* both values" and to split `kaggle.json` into two variables. That was out of date. Checking the current Kaggle CLI docs showed the settings page now has "Generate New Token" producing a single token, with the pair demoted to "Legacy API Credentials". The user was right and the assistant's first answer was wrong.
+
+**Verified before changing anything, rather than trusting the model's memory:**
+
+- The token env var is read by the client (`authenticate()` tries an access token first, then the legacy key).
+- The pinned `kaggle==1.7.4.5` predates that; the token flow ships in the 2.x line, latest `2.2.4`.
+- `dataset_download_files(dataset, path=..., unzip=False)` has an identical signature in 2.x, so bumping the pin does not change our call. This was the actual risk in the version bump and was checked in the 2.x source rather than assumed.
+
+**Change:** `has_kaggle_credentials()` accepts `KAGGLE_API_TOKEN` or the legacy pair; the pin moved to `kaggle==2.2.4`; Compose passes the new variable through; `.env.example`, README, `spec.md`, and `research.md` now lead with the token and describe the pair as legacy. Both user-facing messages were reworded, since telling someone to set two variables Kaggle no longer issues is a dead end.
+
+**Tests:** token-alone counts as credentials, blank and whitespace tokens do not, the legacy pair still counts, and a token-only environment reaches the download branch instead of the "fill data/raw/" error. 118 passed. Note the limit of this coverage: the tests mock the downloader, so they prove the *decision* is right and cannot prove the real client accepts the token. That is verified in step 7 by the actual download.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

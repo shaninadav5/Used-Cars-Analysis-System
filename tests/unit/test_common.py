@@ -91,8 +91,7 @@ def test_dataset_not_found_message_names_the_directory_and_variables():
     text = messages.DATASET_NOT_FOUND
 
     assert "data/raw/" in text
-    assert "KAGGLE_USERNAME" in text
-    assert "KAGGLE_KEY" in text
+    assert "KAGGLE_API_TOKEN" in text
 
 
 @pytest.mark.parametrize(
