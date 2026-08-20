@@ -1,0 +1,15 @@
+.git
+.cursor
+.specify
+.env
+.venv
+venv
+__pycache__
+.pytest_cache
+*.pyc
+data
+reports
+screenshots
+*.duckdb
+*.duckdb.wal
+spec-kit

@@ -1,0 +1,40 @@
+services:
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.pipeline
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
+      KAGGLE_KEY: ${KAGGLE_KEY:-}
+    volumes:
+      - ./data:/data
+      - ./reports:/reports
+    working_dir: /app
+
+  analysis:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.analysis
+    volumes:
+      - ./data:/data
+      - ./reports:/reports
+    working_dir: /app
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ./data:/data
+      - ./reports:/reports
+    working_dir: /app

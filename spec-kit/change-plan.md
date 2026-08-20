@@ -14,7 +14,7 @@ This is the assignment-facing change plan (spec-kit). It translates `tasks.md` i
 
 **Does not include:** Kaggle download, DuckDB load, real analyses, live OpenAI calls.
 
-**Exit:** `docker compose up app` shows the three-section UI; `pipeline` and `analysis` stubs exit 0.
+**Exit:** `docker compose up app` shows the three-section UI; `pipeline` and `analysis` stubs exit 0. **Met 2026-08-20:** images built; stubs exit 0; `pytest` 3 passed in the `app` image; Streamlit HTTP 200 on port 8501.
 
 ## Slice B — Foundational + Component 1 (pipeline)
 
@@ -38,7 +38,7 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | --- | --- | --- |
 | 2026-08-20 | Assignment wants `/spec-kit`; spec-kit CLI uses `.specify/` | Dual layout; `feature.json` points at `spec-kit/specs/001-used-cars-system` |
 | 2026-08-20 | Phase 0 code is a shell only | Documented in spec Status and quickstart; US1–US3 tasks remain open |
-| 2026-08-20 | Compose images not built during Phase 0 session | Docker Desktop engine was not running. Host `pytest tests/unit` passed. Retry `docker compose up --build app` when the engine is healthy. |
+| 2026-08-20 | Compose images not built during first Phase 0 session | Docker Desktop engine was not running. Retried when the engine was healthy: `docker compose build` succeeded; stubs and pytest ran in Compose. |
 
 ## Next change
 

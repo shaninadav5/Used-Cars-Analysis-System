@@ -1,0 +1,62 @@
+# AI Usage Log
+
+Log of AI assistance while building this assignment. Each entry records the date, tool, intent, what was accepted, and what was changed by hand. Required deliverable.
+
+---
+
+## 2026-08-20 — Execution plan (Cursor Grok 4.6)
+
+**Prompt intent:** Turn the assignment brief into a step-by-step plan. Do **not** start the project. Call out work that must run in parallel (README, AI usage log, SDD, git history).
+
+**AI produced:** Phased plan (Phase 0 SDD/scaffold through pipeline, original analyses, AI insights, Docker polish, docs). Dual spec-kit layout (`.specify/` + assignment `spec-kit/`). Always-on tracks for git, README, and this log.
+
+**Accepted:** Overall phase split, three Compose services, unit-tests-only, originality check before SQL, living README/AI log.
+
+**Changed by hand:** User decided when to start (“LETS START STEP 0”) and that implementation must wait for this Phase 0 slice.
+
+---
+
+## 2026-08-20 — Phase 0 SDD + Compose shell (Cursor Grok 4.6)
+
+**Prompt intent:** Execute Phase 0 only: spec-kit constitution/spec/plan/tasks, git, Docker Compose skeleton, Streamlit shell, README and AI log. No pipeline/analysis logic.
+
+**AI produced:**
+
+- `specify init --here --integration cursor-agent --script ps` (CLI already installed as `specify-cli` 0.16.6.dev0)
+- Constitution v1.0.0 (copied to `.specify/memory/` and `spec-kit/`)
+- Feature pack under `spec-kit/specs/001-used-cars-system/` (spec, plan, research, data-model, contracts, quickstart, tasks, checklist, analyze report)
+- `spec-kit/change-plan.md`
+- Docker Compose with `pipeline`, `analysis`, `app`; Streamlit three-tab shell; pipeline/analysis stubs; pytest unit tests for stubs/messages
+- README skeleton
+
+**Accepted:** Dual SDD layout; five *candidate* analyses in the spec (to be verified against Kaggle notebooks later); error-message constants defined early for tests.
+
+**Changed by hand / project constraints:** No live Kaggle or OpenAI in Phase 0. Python images are 3.11-slim even though the host has Python 3.12 (assignment is 3.11+). Windows `python` stub on PATH was avoided; `py -3` / `specify.exe` used instead.
+
+**Verification (first session):** Host `pytest tests/unit` passed. `docker compose build` failed because Docker Desktop was installed but the engine was not running (`Docker Desktop is unable to start`).
+
+---
+
+## 2026-08-20 — Phase 0 Docker retry and git history (Cursor Grok 4.6)
+
+**Prompt intent:** Review existing Phase 0 work after the Docker failure, then continue until the Phase 0 exit gate is met.
+
+**AI produced:** Confirmed SDD pack and Compose shell were already written. Added `reports/.gitkeep`, `.dockerignore`, Streamlit headless flags. Built three Compose images once Docker Desktop was running. Ran `pipeline` and `analysis` stubs (exit 0), `pytest` in the `app` image (3 passed), and `docker compose up app` (HTTP 200 on port 8501). First git commit: spec-kit artifacts only.
+
+**Accepted:** Spec-before-code commit order. Bind-mount `./data` and `./reports`. No pipeline/analysis logic in this slice.
+
+**Changed by hand / project constraints:** Did not write `git config` (no global identity on this machine). Used one-shot `GIT_AUTHOR_*` env vars for commits. Headless Edge screenshot of Streamlit captured the loading skeleton, not the finished tabs — a real UI screenshot still needs a browser capture.
+
+**Verification:** `docker compose build` succeeded; stubs exit 0; unit tests 3 passed in Docker; Streamlit serving on http://localhost:8501.
+
+---
+
+## How to add entries
+
+For every later AI session, append:
+
+1. Date and tool  
+2. What you asked for  
+3. What the model wrote  
+4. What you kept  
+5. What you rejected or rewrote yourself  

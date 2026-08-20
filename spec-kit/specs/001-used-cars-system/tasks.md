@@ -130,7 +130,7 @@
 
 ## Dependencies & Execution Order
 
-- Setup (Phase 1) is this assignment Phase 0 — in progress / completing now
+- Setup (Phase 1) is this assignment Phase 0 — complete (Compose shell verified)
 - Foundational (Phase 2) blocks US1–US3
 - US1 (P1) before US2/US3 for the real dataset path; payload/parser can be unit-tested with fixtures in parallel
 - Polish after US3

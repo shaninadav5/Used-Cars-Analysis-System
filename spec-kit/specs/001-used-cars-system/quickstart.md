@@ -1,7 +1,7 @@
 # Quickstart: Used Cars Analysis System
 
 **Date**: 2026-08-20  
-**Status**: Phase 0 — Compose shell only. Pipeline download/load, analyses, and live OpenAI calls are not implemented yet.
+**Status**: Phase 0 — Compose shell verified (`docker compose up app` → http://localhost:8501). Pipeline download/load, analyses, and live OpenAI calls are not implemented yet.
 
 ## Prerequisites
 
