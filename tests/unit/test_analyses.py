@@ -6,6 +6,7 @@ import pytest
 
 from src.analysis.dealer_owner import (
     ANALYSIS_TITLE as DEALER_OWNER_TITLE,
+    EXPLANATION as DEALER_OWNER_EXPLANATION,
     compute_dealer_owner,
     dealer_tax_sql,
     write_dealer_owner_chart,
@@ -447,3 +448,16 @@ def test_dealer_owner_chart_is_written(connection, tmp_path):
 
 def test_dealer_owner_title_matches_the_frozen_name():
     assert DEALER_OWNER_TITLE == "Dealer vs. Owner Price Gap"
+
+
+def test_dealer_owner_explanation_says_the_tax_is_not_uniform(connection):
+    rows = _listing("https://x.craigslist.org/cto/d/a/1.html", 10000, "good")
+    rows += _listing("https://x.craigslist.org/ctd/d/a/2.html", 13000, "good")
+    load_rows(connection, rows)
+
+    result = compute_dealer_owner(connection, min_n=3)
+
+    assert result.explanation == DEALER_OWNER_EXPLANATION
+    assert "not uniform" in result.explanation
+    assert "Good" in result.explanation
+    assert "Missing" in result.explanation

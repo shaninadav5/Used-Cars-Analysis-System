@@ -285,6 +285,14 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Dealer-tax explanation: the gap is not uniform (Cursor, Grok 4.6)
+
+**Prompt intent:** Add the user's written interpretation of analysis 4: dealer tax is not uniform; vague labels (Good, Missing) distort the average.
+
+**Accepted:** That paragraph is now the analysis 4 verbal explanation (and a spec note). The KPI table is still computed from SQL. One wording clash left as the user wrote it: the prose says Good and Missing are both "over 300%"; the query has Good +372.5% and Missing +188.1%.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
