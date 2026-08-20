@@ -31,10 +31,10 @@
 
 **Purpose**: Shared paths, messages, and env handling used by all stories
 
-- [ ] T009 [P] Implement shared path helpers in `src/common/paths.py` (raw dir, duckdb path, reports dir)
-- [ ] T010 [P] Implement user-facing error message constants in `src/common/messages.py`
-- [ ] T011 Unit tests for path helpers and messages in `tests/unit/test_common.py`
-- [ ] T012 Document env vars in README (Kaggle + OpenAI) without committing secrets
+- [x] T009 [P] Implement shared path helpers in `src/common/paths.py` (raw dir, duckdb path, reports dir)
+- [x] T010 [P] Implement user-facing error message constants in `src/common/messages.py`
+- [x] T011 Unit tests for path helpers and messages in `tests/unit/test_common.py`
+- [x] T012 Document env vars in README (Kaggle + OpenAI) without committing secrets
 
 **Checkpoint**: Foundation ready — user stories can start
 

@@ -32,3 +32,23 @@ PIPELINE_NOT_RUN = (
     "No DuckDB warehouse found. Run the pipeline service first: "
     "docker compose run --rm pipeline"
 )
+
+DATASET_NOT_FOUND = (
+    "No dataset available. Either download the Craigslist vehicles dataset and "
+    "place the .csv or .zip in data/raw/, or set KAGGLE_USERNAME and KAGGLE_KEY "
+    "in .env so the pipeline can download it."
+)
+
+KAGGLE_CREDENTIALS_MISSING = (
+    "KAGGLE_USERNAME and KAGGLE_KEY are not set, so the Kaggle API was skipped."
+)
+
+KAGGLE_DOWNLOAD_FAILED = "Kaggle download failed: {reason}"
+
+USING_LOCAL_FILE = "Using existing dataset file: {path}"
+
+USING_KAGGLE_DOWNLOAD = "Downloaded dataset from the Kaggle API: {path}"
+
+VALIDATION_PASSED = "Validation passed: {rows} rows loaded."
+
+VALIDATION_FAILED = "Validation FAILED. Failing checks: {failures}"

@@ -10,8 +10,8 @@ services:
       KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
       KAGGLE_KEY: ${KAGGLE_KEY:-}
     volumes:
-      - ./data:/data
-      - ./reports:/reports
+      - ./data:/app/data
+      - ./reports:/app/reports
     working_dir: /app
 
   analysis:
@@ -19,8 +19,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.analysis
     volumes:
-      - ./data:/data
-      - ./reports:/reports
+      - ./data:/app/data
+      - ./reports:/app/reports
     working_dir: /app
 
   app:
@@ -35,6 +35,6 @@ services:
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
-      - ./data:/data
-      - ./reports:/reports
+      - ./data:/app/data
+      - ./reports:/app/reports
     working_dir: /app

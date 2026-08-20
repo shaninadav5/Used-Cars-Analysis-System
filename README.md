@@ -64,10 +64,24 @@ docker compose run --rm app pytest tests/unit -q
 
 See `.env.example`. Do not commit `.env`, Kaggle JSON, or the raw dataset.
 
-| Variable | Used by |
+| Variable | Used by | Notes |
+| --- | --- | --- |
+| `KAGGLE_USERNAME` / `KAGGLE_KEY` | pipeline | Optional. Without them, place the dataset zip or CSV in `data/raw/` yourself |
+| `OPENAI_API_KEY` | Generate Insights (later) | Required only for the AI insights button |
+| `UC_DATA_DIR` | all | Optional override for the `data/` root; used by unit tests |
+| `UC_REPORTS_DIR` | all | Optional override for the `reports/` root |
+| `UC_DUCKDB_PATH` | all | Optional override for the DuckDB file path |
+
+Compose mounts `./data` and `./reports` at `/app/data` and `/app/reports`, so the
+default relative paths resolve to the same files on the host and in the containers.
+
+### Data locations
+
+| Path | Contents |
 | --- | --- |
-| `KAGGLE_USERNAME` / `KAGGLE_KEY` | pipeline (later) |
-| `OPENAI_API_KEY` | Generate Insights (later) |
+| `data/raw/` | Source dataset zip/CSV. Gitignored, reused across runs |
+| `data/processed/vehicles.duckdb` | Cleaned `listings` table |
+| `reports/` | Generated Markdown and charts |
 
 ## AI usage
 

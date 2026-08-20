@@ -67,6 +67,20 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 1 step 2: foundational helpers (Cursor, Claude Opus 5)
+
+**Prompt intent:** Implement T009–T012 only — shared path helpers, pipeline error messages, unit tests — then stop for approval. No cleaning, acquisition, load, or validation logic.
+
+**AI produced:** `src/common/paths.py` with environment-overridable data/reports/DuckDB locations, `ensure_dirs()`, and `find_raw_files()` (skips empty files, largest first). Pipeline message constants (`DATASET_NOT_FOUND`, `KAGGLE_DOWNLOAD_FAILED`, `USING_LOCAL_FILE`, `USING_KAGGLE_DOWNLOAD`, `VALIDATION_PASSED`, `VALIDATION_FAILED`). `tests/unit/test_common.py` with 14 tests. README environment and data-location tables.
+
+**Accepted:** Env-var overrides so tests redirect into `tmp_path` instead of touching the repo. Reading environment at call time rather than import time, so `monkeypatch` works.
+
+**Changed by hand / corrections found while working:** Compose mounted `./data` at `/data` while `working_dir` was `/app`, so a relative `data/processed/...` path inside a container would have written to an unmounted directory and the DuckDB file would have vanished with the container. Remounted at `/app/data` and `/app/reports` for all three services so the spec's relative paths are literally correct in both places. Skipped rebuilding images to run tests in Docker for this step; verified on the host instead, since the image copies `src/` at build time.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 17 passed (3 Phase 0 + 14 new). No network, no dataset, no DuckDB required.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
