@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-20
 
-**Status**: Specified (Phase 0 Compose shell verified; pipeline/analysis/insights not implemented)
+**Status**: Specified (Phase 1 pipeline complete; five original analyses frozen; analysis code not yet complete)
 
 **Input**: User description: "Build an end-to-end used-cars data analysis system: download the Craigslist vehicles dataset, load it into DuckDB without an external DB server, run five original analyses with SQL/numbers/graphs/explanations and an auto-generated Markdown report, and generate AI insights from a Streamlit button using OpenAI gpt-4o-mini. All three components run in Docker Compose. Development follows spec-kit SDD."
 
@@ -78,13 +78,15 @@ An analyst runs the analysis component. It executes five original questions that
 2. **Given** the report, **When** a reviewer opens it, **Then** each of the five analyses has SQL, a numeric result, a graph, and a verbal explanation.
 3. **Given** Kaggle page/notebook research, **When** the five questions are compared, **Then** none is a copy of the common public EDA (overall price histogram, top manufacturers, missingness table, simple year-vs-price, simple fuel bar chart as the whole analysis).
 
-**Candidate analyses (must be re-checked against public notebooks before implementation):**
+**Candidate analyses (frozen 2026-08-20 after a Kaggle page/notebook check; T025):**
 
-1. **Manufacturer mileage-price residual** — within model-year buckets, median price per 10,000 miles by manufacturer (efficiency after age, not a global scatter).
-2. **Fuel premium by census region** — premium or discount of diesel/electric/hybrid vs gas *within the same US census region*.
-3. **Transmission gap after controls** — automatic vs manual median price inside age × odometer buckets (not a raw transmission bar chart).
-4. **Title–condition mismatch** — share of salvage/rebuilt titles listed as excellent or like-new, by manufacturer.
-5. **Drivetrain climate gap** — 4WD/AWD vs 2WD/FWD price ratio in snow-belt states vs sun-belt states.
+Public notebooks already do overall price histograms, top manufacturers, missingness, raw price-vs-year (including a vintage spike), raw odometer-vs-price, “4WD costs more”, and raw price-by-state. None of the five below is that chart as the whole analysis.
+
+1. **Collector tipping age** — for which manufacturers do older cars stop losing value and start rising, and at which manufacturing year? Median price by manufacturer × year (minimum listing count per cell and per brand). The KPI is the trough year. A brand counts only if the trough is a real U: at least one older year *and* one newer year are more expensive, and the trough cars are at least 15 years old. Cheap clusters in the newest listing year are not collectors. Not a global price-vs-year scatter.
+2. **Price-per-mile by drivetrain** — median `price / odometer` by `drive` inside mileage buckets, after dropping null/non-positive odometer. Dataset `drive` values are `4wd` / `fwd` / `rwd` (no separate AWD). KPI: median dollars-per-mile in a named high-mileage bucket.
+3. **State premium for one common model** — Ford F-150 (normalized `model` match for `f-150` / `f150` / `f 150`), percent gap vs the national median *inside the same year × mileage bucket*. SQL only; no regression. KPI: largest state premium or discount with a minimum listing count.
+4. **Dealer vs owner gap** — seller type from the listing URL (`/cto/` vs `/ctd/`). Median price by seller × `condition`, with missing condition kept as its own bucket. KPI: percent “dealer tax” across condition levels that have both sides.
+5. **Title–condition mismatch** — share of listings marked excellent or like-new whose `title_status` is salvage or rebuilt, by manufacturer. Chart is a count heatmap or grouped bar, not a salvage-price scatter. KPI: that share among premium-condition listings.
 
 ---
 

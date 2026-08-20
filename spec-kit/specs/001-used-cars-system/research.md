@@ -45,9 +45,19 @@
 
 ## R5. Original analyses
 
-**Decision:** Freeze five *candidates* in the spec. Before writing production SQL, re-read the Kaggle page and popular notebooks and replace any that match public EDA.
+**Decision:** Freeze these five questions (2026-08-20). They replace the earlier candidates.
 
-**Why:** Originality is scored. Candidates are designed to be more specific than typical notebooks (controls, ratios, mismatches), but verification is mandatory.
+1. Collector tipping age (interior trough of median price vs year, by manufacturer).
+2. Price-per-mile by drivetrain inside mileage buckets.
+3. State residual premium for Ford F-150 after year × mileage buckets.
+4. Dealer vs owner median gap from `/cto/` vs `/ctd/` in the URL, missing condition kept.
+5. Title–condition mismatch (salvage/rebuilt listed as excellent/like-new).
+
+**Originality check:** The Kaggle dataset page and typical notebooks (price vs year including vintage spikes, odometer vs price, manufacturer counts, 4WD costs more, raw state price maps, cylinder-price correlation) were reviewed before this freeze. A global U-curve, a raw geographic map, and “cylinders in sports cars” were rejected as too close to public EDA. Dealer-vs-owner from the URL path and title–condition mismatch were not the main question in those notebooks.
+
+**Analysis 1 rules:** require a minimum listing count per manufacturer-year and a minimum number of years per manufacturer. A trough is a collector U-turn only if both arms exist (an older year and a newer year have higher medians) and the trough age is at least 15 years. That rejects cheap 2021 listing clusters that otherwise look like a “minimum”. Production thresholds: 25 listings per cell, 10 years of data, 15-year minimum age.
+
+**Why:** Originality is scored. Each analysis still has SQL, one KPI, one chart, and a 3–6 sentence explanation.
 
 ## R6. Testing
 

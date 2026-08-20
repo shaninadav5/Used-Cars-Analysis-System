@@ -79,13 +79,13 @@
 
 ### Tests for User Story 2
 
-- [ ] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py`
+- [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (analysis 1 collector trough covered; 2–5 still open)
 - [ ] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] Re-check Kaggle page and public notebooks; replace any non-original candidate in spec.md
-- [ ] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/`
+- [x] T025 [US2] Re-check Kaggle page and public notebooks; replace any non-original candidate in spec.md (five questions frozen 2026-08-20; see research.md R5)
+- [x] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/` (`tipping_age.py`: interior trough of median price vs year)
 - [ ] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/`
 - [ ] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/`
 - [ ] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/`

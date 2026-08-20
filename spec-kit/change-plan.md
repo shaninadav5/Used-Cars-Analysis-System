@@ -26,7 +26,7 @@ T009–T022a. Scoring: Downloading data and loading (15).
 
 ## Slice C — Component 2 (original analysis)
 
-T023–T033. Scoring: Original analysis and insights (20). Mandatory Kaggle/notebook originality check before SQL.
+T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with collector tipping age.
 
 ## Slice D — Component 3 (AI insights)
 
@@ -57,6 +57,8 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | 2026-08-20 | Validation raised instead of reporting when `price` was not numeric | Reading `min(price)` from a VARCHAR column returned strings and the threshold comparison aborted the run, so a schema fault produced a stack trace rather than a named failing check. The price checks now fail with the offending column type and the run still writes a report. Caught by a test that loads a deliberately mistyped table. |
 | 2026-08-20 | First cleaning implementation rounded `year` to satisfy the integer cast | Rounding invented a model year the listing never stated (`2014.7` → `2015`), contradicting the spec's rule against inventing values, and an out-of-range value would overflow the cast and abort the run. Now a fractional or out-of-range year is treated as missing, so the required-field rule drops the row. Recorded in spec.md, data-model.md. |
 
+| 2026-08-20 | First collector-trough query treated 2021 $200 ads as U-turns | A minimum year that is also the newest year is not a collector market. The query now requires both arms of the U (older and newer years more expensive) and a trough age of at least 15 years. That dropped Cadillac/Volkswagen/Mitsubishi 2021–2022 from the result. |
+
 ## Next change
 
-Slice C (US2). Before any SQL is written, complete the originality check against the Kaggle dataset page and its public notebooks, and record the banned well-trodden analyses. Only then freeze the five questions in the spec.
+Slice C analysis 2: price-per-mile by drivetrain. Analyses 3–5 and the Markdown report remain.

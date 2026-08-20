@@ -237,6 +237,20 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Phase 2 start: freeze five analyses, implement collector tipping age (Cursor, Grok 4.6)
+
+**Prompt intent:** Start Phase 2 with the five frozen questions, first analysis only (collector tipping age).
+
+**Originality check (T025):** Kaggle page and typical notebooks already cover price-vs-year (including vintage spikes), odometer-vs-price, manufacturer counts, raw 4WD premium, and raw state maps. The five frozen questions are the tightened versions of the user's ideas. A global U-curve and cylinders-in-sports-cars were rejected.
+
+**AI produced:** spec/research freeze of the five; `src/analysis/tipping_age.py` with SQL that keeps a trough only when an older year is more expensive; 6 unit tests on a tiny DuckDB.
+
+**Accepted:** Interior-trough rule so a brand that only gets cheaper with age is not called a collector. Production floors: 25 listings per manufacturer-year, 10 years of data. Chart marks the trough. Analysis CLI still a stub until analyses 2–5 exist.
+
+**Verification:** 8 unit tests on tiny DuckDB. Against the real warehouse the first SQL called Cadillac/VW/Mitsubishi 2021–22 collectors (median $200–$900). Tightened to both arms of the U plus age ≥ 15; those brands dropped. Remaining KPI on real data: 20 brands, earliest Ford 1985, latest Porsche 2005.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
