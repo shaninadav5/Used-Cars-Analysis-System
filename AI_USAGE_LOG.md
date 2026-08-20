@@ -227,6 +227,16 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — User reviewed the 48 ceiling drops to keep the rule (Cursor, Grok 4.6)
+
+**Prompt intent:** After listing the 48 cars dropped for `price > 1,000,000`, the user said they had checked them because they wanted to reinforce the decision to set that rule, and asked that this be mentioned.
+
+**Recorded:** The row-level review was a human check of the rule, not an AI guess. Spec, data-model, and change-plan now state that the user inspected those 48 listings and confirmed none was a plausible asking price, so `MAX_PRICE = 1,000,000` stands.
+
+**Accepted:** Document the review in SDD artifacts. No code change: the threshold was already verified by counts; this adds the user's confirmation of the actual cars.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:
