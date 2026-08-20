@@ -1,0 +1,145 @@
+# Tasks: Used Cars End-to-End Analysis System
+
+**Input**: Design documents from `spec-kit/specs/001-used-cars-system/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
+
+**Tests**: Unit tests are required (assignment). No integration tests.
+
+**Organization**: Tasks are grouped by user story. `[P]` = parallel-safe.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Project initialization and empty Compose shell (assignment Phase 0)
+
+- [x] T001 Create repository layout (`src/`, `tests/unit/`, `docker/`, `spec-kit/`, `data/`, `reports/`, `screenshots/`)
+- [x] T002 Initialize Git and spec-kit (`specify init --here --integration cursor-agent`)
+- [x] T003 [P] Write constitution to `.specify/memory/constitution.md` and `spec-kit/constitution.md`
+- [x] T004 [P] Write feature spec, plan, research, data-model, contracts, quickstart, change-plan
+- [x] T005 Add `docker-compose.yml`, Dockerfiles, `requirements.txt`, `.env.example`, `.gitignore`
+- [x] T006 Add Streamlit shell and pipeline/analysis stubs
+- [x] T007 [P] Add README skeleton and `AI_USAGE_LOG.md`
+- [x] T008 Wire pytest (`tests/unit/`) so the suite runs without the full dataset
+
+**Checkpoint**: `docker compose up app` shows the Streamlit shell
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Shared paths, messages, and env handling used by all stories
+
+- [ ] T009 [P] Implement shared path helpers in `src/common/paths.py` (raw dir, duckdb path, reports dir)
+- [ ] T010 [P] Implement user-facing error message constants in `src/common/messages.py`
+- [ ] T011 Unit tests for path helpers and messages in `tests/unit/test_common.py`
+- [ ] T012 Document env vars in README (Kaggle + OpenAI) without committing secrets
+
+**Checkpoint**: Foundation ready — user stories can start
+
+---
+
+## Phase 3: User Story 1 - Load cleaned listings into DuckDB (Priority: P1) 🎯 MVP
+
+**Goal**: Download/clean/load/validate Craigslist listings in the `pipeline` service
+
+**Independent Test**: `docker compose run --rm pipeline` produces `data/processed/vehicles.duckdb` and prints validation
+
+### Tests for User Story 1
+
+- [ ] T013 [P] [US1] Unit tests for price filter (`price <= 0` dropped) in `tests/unit/test_cleaning.py`
+- [ ] T014 [P] [US1] Unit tests for missing-value and duplicate rules in `tests/unit/test_cleaning.py`
+- [ ] T015 [P] [US1] Unit tests for type conversion helpers in `tests/unit/test_cleaning.py`
+- [ ] T016 [P] [US1] Unit tests for validation (row count, price min, dtypes) in `tests/unit/test_validation.py`
+
+### Implementation for User Story 1
+
+- [ ] T017 [P] [US1] Implement Kaggle-or-local acquisition in `src/pipeline/acquire.py`
+- [ ] T018 [P] [US1] Implement cleaners in `src/pipeline/clean.py`
+- [ ] T019 [US1] Implement DuckDB load in `src/pipeline/load.py`
+- [ ] T020 [US1] Implement validators in `src/pipeline/validate.py`
+- [ ] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service
+- [ ] T022 [US1] Update README with Kaggle/manual dataset instructions
+
+**Checkpoint**: US1 is demonstrable independently
+
+---
+
+## Phase 4: User Story 2 - Original analyses and Markdown report (Priority: P2)
+
+**Goal**: Five original analyses + auto report + charts in UI
+
+**Independent Test**: Report has five sections with SQL, number, graph, explanation
+
+### Tests for User Story 2
+
+- [ ] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py`
+- [ ] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
+
+### Implementation for User Story 2
+
+- [ ] T025 [US2] Re-check Kaggle page and public notebooks; replace any non-original candidate in spec.md
+- [ ] T026 [P] [US2] Implement analysis 1 SQL + chart in `src/analysis/`
+- [ ] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/`
+- [ ] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/`
+- [ ] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/`
+- [ ] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/`
+- [ ] T031 [US2] Implement Markdown report writer `src/analysis/report.py`
+- [ ] T032 [US2] Wire `analysis` Compose service and Streamlit report tab
+- [ ] T033 [US2] Capture screenshots of report and five charts
+
+**Checkpoint**: US1 + US2 demonstrable
+
+---
+
+## Phase 5: User Story 3 - Generate AI insights (Priority: P3)
+
+**Goal**: Button → stats payload → gpt-4o-mini → ≥3 insights; three error cases
+
+**Independent Test**: UI success path (manual) + mocked unit tests for errors/parser
+
+### Tests for User Story 3
+
+- [ ] T034 [P] [US3] Unit tests for stats payload builder in `tests/unit/test_insights_payload.py`
+- [ ] T035 [P] [US3] Unit tests for JSON parser (valid, truncated, missing keys) in `tests/unit/test_insights_parse.py`
+- [ ] T036 [P] [US3] Unit tests mapping missing key / network / invalid response to user messages in `tests/unit/test_insights_errors.py`
+
+### Implementation for User Story 3
+
+- [ ] T037 [US3] Implement payload builder `src/insights/payload.py`
+- [ ] T038 [US3] Implement OpenAI client wrapper with timeout `src/insights/client.py`
+- [ ] T039 [US3] Implement parser and error mapping `src/insights/parse.py`
+- [ ] T040 [US3] Wire Streamlit Generate Insights button and readable bullet rendering
+- [ ] T041 [US3] Capture screenshots of success and each error state
+- [ ] T042 [US3] Update README with `.env` OpenAI setup
+
+**Checkpoint**: All three user stories independently demonstrable
+
+---
+
+## Phase 6: Polish & Cross-Cutting Concerns
+
+- [ ] T043 [P] Finish README (architecture, SDD pointer, run order, tests, screenshots)
+- [ ] T044 [P] Audit `AI_USAGE_LOG.md` for every AI session
+- [ ] T045 Confirm `docker-compose.yml` is the supported run path; pin image/deps
+- [ ] T046 Run `/speckit-analyze` mentally against spec/plan/tasks; fix drift in change-plan
+- [ ] T047 Collect presentation screenshots under `screenshots/`
+
+---
+
+## Dependencies & Execution Order
+
+- Setup (Phase 1) is this assignment Phase 0 — in progress / completing now
+- Foundational (Phase 2) blocks US1–US3
+- US1 (P1) before US2/US3 for the real dataset path; payload/parser can be unit-tested with fixtures in parallel
+- Polish after US3
+
+## Implementation Strategy
+
+1. Complete Setup (this slice)
+2. Foundational helpers + unit tests
+3. US1 pipeline
+4. US2 analyses (after Kaggle originality check)
+5. US3 insights
+6. Docs, screenshots, spec converge

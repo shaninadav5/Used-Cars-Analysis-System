@@ -1,0 +1,9 @@
+# Machine-local Spec Kit state — not meant to be shared.
+# Managed by the Specify CLI; safe to edit (your changes are preserved on refresh).
+
+# This assignment has a single feature. Keep feature.json in git so graders
+# and later spec-kit commands resolve spec-kit/specs/001-used-cars-system.
+# feature.json
+
+# Per-machine extension config overrides.
+extensions/*/local-config.yml

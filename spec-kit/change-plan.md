@@ -1,0 +1,45 @@
+# Change Plan: Used Cars Analysis System
+
+**Date**: 2026-08-20  
+**Constitution**: v1.0.0  
+**Active feature**: `spec-kit/specs/001-used-cars-system`
+
+This is the assignment-facing change plan (spec-kit). It translates `tasks.md` into delivery slices that match the rubric.
+
+## Slice A — Phase 0 (current)
+
+**Intent:** Prove SDD and a runnable Docker shell before any pipeline logic.
+
+**Includes:** Git repo, `specify init`, constitution, spec, plan, research, data-model, contracts, tasks, this change plan, Compose skeleton, Streamlit placeholder, README + AI usage log skeletons, pytest wiring.
+
+**Does not include:** Kaggle download, DuckDB load, real analyses, live OpenAI calls.
+
+**Exit:** `docker compose up app` shows the three-section UI; `pipeline` and `analysis` stubs exit 0.
+
+## Slice B — Foundational + Component 1 (pipeline)
+
+T009–T022. Scoring: Downloading data and loading (15).
+
+## Slice C — Component 2 (original analysis)
+
+T023–T033. Scoring: Original analysis and insights (20). Mandatory Kaggle/notebook originality check before SQL.
+
+## Slice D — Component 3 (AI insights)
+
+T034–T042. Scoring: Generating AI insights (15).
+
+## Slice E — Hardening deliverables
+
+T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI usage log (5). Re-check SDD pack (15).
+
+## Drift log
+
+| Date | Item | Resolution |
+| --- | --- | --- |
+| 2026-08-20 | Assignment wants `/spec-kit`; spec-kit CLI uses `.specify/` | Dual layout; `feature.json` points at `spec-kit/specs/001-used-cars-system` |
+| 2026-08-20 | Phase 0 code is a shell only | Documented in spec Status and quickstart; US1–US3 tasks remain open |
+| 2026-08-20 | Compose images not built during Phase 0 session | Docker Desktop engine was not running. Host `pytest tests/unit` passed. Retry `docker compose up --build app` when the engine is healthy. |
+
+## Next change
+
+Do not start US1 until Slice A exit criteria are met and T009–T012 (foundational) are specified as the next implementation slice.
