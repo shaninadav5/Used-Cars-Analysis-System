@@ -46,6 +46,7 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | 2026-08-20 | Acquisition spec said "API when credentials exist, otherwise manual file" | Refined to a fallback chain that prefers an existing local file, so a repeat run does not re-download ~1.5 GB. Recorded in spec.md, research.md R3, plan.md. |
 | 2026-08-20 | Load approach unspecified for a ~1.5 GB CSV | Chunked pandas read applying the same pure cleaners per chunk (research.md R7). Rejected SQL-only loading to avoid duplicating cleaning rules outside tested Python. |
 | 2026-08-20 | Validation was "row count > 0" and print-only | Added a 300,000-row floor, key-null and dtype checks, non-zero exit on failure, and `reports/pipeline_validation.md` as evidence. |
+| 2026-08-20 | First cleaning implementation rounded `year` to satisfy the integer cast | Rounding invented a model year the listing never stated (`2014.7` → `2015`), contradicting the spec's rule against inventing values, and an out-of-range value would overflow the cast and abort the run. Now a fractional or out-of-range year is treated as missing, so the required-field rule drops the row. Recorded in spec.md, data-model.md. |
 
 ## Next change
 

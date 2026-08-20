@@ -23,6 +23,7 @@ These items were ambiguous in the assignment text and are now frozen so planning
 | Re-run behavior | The `listings` table is replaced on every run, so repeated runs cannot double-load |
 | Missing values | Drop rows missing `price`, `year`, or `manufacturer`. Analyses that need odometer or coordinates MUST exclude rows missing those fields rather than inventing values |
 | Invalid prices | Remove every row with `price <= 0` |
+| Model year validity | `year` MUST be a whole number between 1900 and the next calendar year. A fractional or out-of-range value is treated as missing — and therefore drops the row — instead of being rounded into a plausible year the source never stated |
 | Duplicates | Drop exact duplicate rows; if `id` exists, keep the first occurrence per `id` |
 | Validation thresholds | Row count ≥ 300,000 after cleaning; `price` minimum > 0; zero nulls in `price`, `year`, `manufacturer`; expected dtypes on those columns |
 | Validation outcome | A pass prints the summary and exits 0. Any failed check prints the failure and exits non-zero, so a broken load cannot look successful |
@@ -53,6 +54,7 @@ An analyst obtains the Craigslist used-cars dataset (about 500,000 listings), ru
 8. **Given** the pipeline has already run once, **When** it runs a second time, **Then** the `listings` table is replaced and the row count does not double.
 9. **Given** load finished, **When** validation runs, **Then** it checks row count (≥ 300,000), `price` min > 0, no nulls in `price`/`year`/`manufacturer`, and expected dtypes, printing pass and exiting 0.
 10. **Given** any validation check fails, **When** validation finishes, **Then** the failing check is named and the process exits non-zero.
+11. **Given** a listing whose `year` is fractional (`2014.7`), absurd (`3000`), or too large for a 64-bit integer, **When** cleaning runs, **Then** the year is treated as missing and the row is dropped, and the run does not crash.
 
 ---
 

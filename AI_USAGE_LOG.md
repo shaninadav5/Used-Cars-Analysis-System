@@ -100,6 +100,20 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-20 — Model year handling corrected (Cursor, Claude Opus 5)
+
+**Prompt intent:** The user questioned the rounding of `year` — "isn't that a problem? Is it rounding down or up? How do we know what the car's year is then?"
+
+**What the review found:** The AI's own step-3 code called `.round()` before casting `year` to a nullable integer, purely to stop pandas raising on a non-integral float. Effect: `2014.7` silently became `2015`, and pandas' banker's rounding sent `2014.5` to `2014` but `2015.5` to `2016`. That fabricates a model year the listing never stated, which contradicts the spec's own rule that analyses must exclude missing data "rather than inventing values." A second latent bug sat behind the same line: a value like `1e20` exceeds 64-bit integer range, so the cast would have thrown and killed the run after minutes of loading.
+
+**Fix applied (spec first, then code):** `spec.md` and `data-model.md` now state that `year` must be a whole number between 1900 and the next calendar year, and that anything else counts as missing. `coerce_types` delegates to `_coerce_model_year`, which nulls fractional and out-of-range values so the required-field rule drops those rows. Added 11 tests covering `2014.7`, `2014.5`, `2015.5`, `1899`, `3000`, `0`, `1e20`, the valid `1900`/`2014`/next-year cases, and the row actually being dropped by `clean_chunk`.
+
+**Accepted from the AI:** The diagnosis and the null-instead-of-round approach. **Directed by the user:** noticing that rounding was indefensible in the first place — the AI had written it as a convenience and moved on.
+
+**Verification:** `py -3 -m pytest tests/unit -q` → 50 passed. Real rows are unaffected: `year` arrives as `2014.0` in the CSV and is already whole, so this only changes what happens to garbage.
+
+---
+
 ## How to add entries
 
 For every later AI session, append:

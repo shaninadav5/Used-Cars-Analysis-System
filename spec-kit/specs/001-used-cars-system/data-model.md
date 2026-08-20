@@ -14,7 +14,7 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 | region | VARCHAR | Craigslist region slug/name |
 | region_url | VARCHAR | |
 | price | DOUBLE | MUST be > 0 after clean |
-| year | INTEGER | Drop row if missing |
+| year | INTEGER | Drop row if missing, fractional, or outside 1900..next calendar year |
 | manufacturer | VARCHAR | Drop row if missing |
 | model | VARCHAR | |
 | condition | VARCHAR | |
@@ -43,6 +43,7 @@ Primary warehouse after cleaning. Exact source columns follow the Craigslist veh
 - Drop missing `price`, `year`, `manufacturer`.
 - Drop exact duplicate rows; if `id` is present, keep first per `id`.
 - Coerce numeric/date columns; unparseable values become null and then follow the missingness rules above.
+- Treat a `year` that is fractional or outside 1900..next calendar year as unparseable. Rounding it would invent a model year the listing never stated, and an out-of-range value would overflow a 64-bit integer cast and abort the run.
 
 Each rule is a pure function over a DataFrame so it can be unit-tested on a handful of rows, and each reports how many rows it removed.
 

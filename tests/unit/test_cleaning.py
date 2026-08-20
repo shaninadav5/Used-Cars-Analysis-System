@@ -10,6 +10,7 @@ from src.pipeline.clean import (
     drop_excluded_columns,
     drop_missing_required,
     drop_non_positive_price,
+    max_model_year,
     normalize_text,
 )
 
@@ -130,6 +131,51 @@ def test_year_becomes_a_nullable_integer():
     assert data["year"].dtype == "Int64"
     assert data["year"].tolist()[0] == 2014
     assert pd.isna(data["year"].tolist()[1])
+
+
+@pytest.mark.parametrize("value", ["2014.7", "2014.5", 2015.5])
+def test_fractional_years_are_treated_as_missing_not_rounded(value):
+    """A fractional year is not a model year; inventing one would fabricate data."""
+    data = coerce_types(frame(listing(year=value)))
+
+    assert pd.isna(data["year"].iloc[0])
+
+
+@pytest.mark.parametrize("value", ["1899", "3000", "0"])
+def test_years_outside_the_plausible_range_are_treated_as_missing(value):
+    data = coerce_types(frame(listing(year=value)))
+
+    assert pd.isna(data["year"].iloc[0])
+
+
+def test_a_year_too_large_for_an_integer_does_not_crash_the_run():
+    data = coerce_types(frame(listing(year="1e20"), listing()))
+
+    assert pd.isna(data["year"].iloc[0])
+    assert data["year"].iloc[1] == 2014
+
+
+@pytest.mark.parametrize("value", ["1900", "2014", 2014.0])
+def test_whole_years_in_range_survive_unchanged(value):
+    data = coerce_types(frame(listing(year=value)))
+
+    assert data["year"].iloc[0] == int(float(value))
+
+
+def test_next_model_year_is_accepted():
+    upcoming = max_model_year()
+
+    data = coerce_types(frame(listing(year=str(upcoming))))
+
+    assert data["year"].iloc[0] == upcoming
+
+
+def test_invalid_year_drops_the_row_in_clean_chunk():
+    cleaned, stats = clean_chunk(frame(listing(id=1, year="2014.7"), listing(id=2)))
+
+    assert stats.missing_required == 1
+    assert len(cleaned) == 1
+    assert cleaned["id"].tolist() == [2]
 
 
 def test_posting_date_is_parsed_as_utc():

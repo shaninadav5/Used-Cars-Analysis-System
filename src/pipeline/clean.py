@@ -13,17 +13,20 @@ values instead of letting the latter reach DuckDB.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 import pandas as pd
 
 REQUIRED_COLUMNS = ("price", "year", "manufacturer")
 FLOAT_COLUMNS = ("price", "odometer", "lat", "long")
-INTEGER_COLUMNS = ("year",)
+YEAR_COLUMNS = ("year",)
 TIMESTAMP_COLUMNS = ("posting_date",)
 EXCLUDED_COLUMNS = ("description",)
 ID_COLUMN = "id"
 
-_NON_TEXT_COLUMNS = frozenset(FLOAT_COLUMNS + INTEGER_COLUMNS + TIMESTAMP_COLUMNS)
+MIN_MODEL_YEAR = 1900
+
+_NON_TEXT_COLUMNS = frozenset(FLOAT_COLUMNS + YEAR_COLUMNS + TIMESTAMP_COLUMNS)
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,24 @@ class CleanStats:
         return self.rows_in - self.rows_out
 
 
+def max_model_year() -> int:
+    """Highest plausible model year: next year's models are already listed."""
+    return datetime.now(timezone.utc).year + 1
+
+
+def _coerce_model_year(values: pd.Series) -> pd.Series:
+    """Accept whole years within a plausible range; everything else is missing.
+
+    Rounding a fractional year would state a model year the listing never gave,
+    and a value beyond 64-bit integer range would abort the cast mid-run. Both
+    become null here and are then removed by the required-field rule.
+    """
+    numeric = pd.to_numeric(values, errors="coerce")
+    is_whole = numeric == numeric.round()
+    in_range = numeric.between(MIN_MODEL_YEAR, max_model_year())
+    return numeric.where(is_whole & in_range).astype("Int64")
+
+
 def _strip_value(value: object) -> object:
     """Trim strings and turn blank ones into nulls, leaving other types alone."""
     if isinstance(value, str):
@@ -74,10 +95,9 @@ def coerce_types(frame: pd.DataFrame) -> pd.DataFrame:
         if column in result.columns:
             result[column] = pd.to_numeric(result[column], errors="coerce")
 
-    for column in INTEGER_COLUMNS:
+    for column in YEAR_COLUMNS:
         if column in result.columns:
-            numeric = pd.to_numeric(result[column], errors="coerce")
-            result[column] = numeric.round().astype("Int64")
+            result[column] = _coerce_model_year(result[column])
 
     for column in TIMESTAMP_COLUMNS:
         if column in result.columns:
