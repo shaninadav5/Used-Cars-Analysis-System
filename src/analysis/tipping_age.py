@@ -1,10 +1,10 @@
-"""Analysis 1: collector tipping age by manufacturer.
+"""Analysis 1: when older cars start getting more expensive.
 
 Public notebooks plot raw price vs year. This module asks a narrower question:
-at which manufacturing year does a brand's median listing price stop falling
-and start rising as cars get older, and only if that trough is interior — at
-least one older year is more expensive. A brand that only gets cheaper as it
-ages is not a collector U-turn.
+for which manufacturers do older cars start getting more expensive, and in
+which manufacturing year does that begin? The turning year is the cheapest
+year on the brand's median-price curve, kept only when both an older year and
+a newer year cost more — a U, not a brand that only gets cheaper as it ages.
 """
 
 from __future__ import annotations
@@ -151,13 +151,13 @@ class TippingResult:
 
 
 def _kpi(troughs: pd.DataFrame) -> tuple[str, str]:
-    label = "Collector manufacturers with an interior price trough"
+    label = "Brands whose older cars start getting more expensive"
     if troughs.empty:
         return label, "0"
     earliest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[0]
     latest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[-1]
     value = (
-        f"{len(troughs)} brands; earliest trough {int(earliest.trough_year)} "
+        f"{len(troughs)} brands; earliest turning year {int(earliest.trough_year)} "
         f"({earliest.manufacturer}), latest {int(latest.trough_year)} "
         f"({latest.manufacturer})"
     )
@@ -167,25 +167,25 @@ def _kpi(troughs: pd.DataFrame) -> tuple[str, str]:
 def _explain(troughs: pd.DataFrame) -> str:
     if troughs.empty:
         return (
-            "No manufacturer met the sample floor and showed an interior trough: "
-            "a year of minimum median price with at least one older year priced "
-            "higher. That is the test that separates a collector U-turn from a "
-            "brand that only gets cheaper as it ages. Public notebooks plot the "
-            "raw price-versus-year cloud; this query reports the turning year."
+            "No manufacturer met the sample floor and showed a year after which "
+            "older cars start getting more expensive: a cheapest year with both "
+            "an older year and a newer year priced higher. Public notebooks plot "
+            "the raw price-versus-year cloud; this query reports that turning year."
         )
     earliest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[0]
     latest = troughs.sort_values(["trough_year", "manufacturer"]).iloc[-1]
     names = ", ".join(str(name) for name in troughs["manufacturer"].head(8))
     return (
-        f"{len(troughs)} manufacturers show a collector U-turn under the sample "
-        f"floor of {MIN_LISTINGS_PER_YEAR} listings per year and {MIN_YEARS} years "
-        f"of data. The trough is the manufacturing year of lowest median price, "
-        f"kept only when an older year is more expensive, so the curve actually "
-        f"turns. The earliest trough is {int(earliest.trough_year)} "
+        f"{len(troughs)} manufacturers have a year after which older cars start "
+        f"getting more expensive, under the sample floor of {MIN_LISTINGS_PER_YEAR} "
+        f"listings per year and {MIN_YEARS} years of data. That turning year is "
+        f"the cheapest manufacturing year on the median-price curve, kept only "
+        f"when an older year and a newer year are both more expensive. The "
+        f"earliest turning year is {int(earliest.trough_year)} "
         f"({earliest.manufacturer}, age {int(earliest.trough_age)}); the latest is "
         f"{int(latest.trough_year)} ({latest.manufacturer}). Brands in this set "
-        f"include {names}. That turning year is the KPI, not a global scatter of "
-        f"every listing's price against year."
+        f"include {names}. The question is when older cars start getting more "
+        f"expensive, not a global scatter of every listing's price against year."
     )
 
 
@@ -252,7 +252,7 @@ def write_tipping_chart(
             )
         plt.xlabel("Manufacturing year")
         plt.ylabel("Median listing price (USD)")
-        plt.title("Collector U-turn: median price vs year (marker = trough)")
+        plt.title("When older cars start getting more expensive (marker = turning year)")
         plt.legend(title="Manufacturer", bbox_to_anchor=(1.02, 1), loc="upper left")
         plt.tight_layout()
 

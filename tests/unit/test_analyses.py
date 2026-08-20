@@ -166,6 +166,6 @@ def test_explanation_names_the_trough(connection):
 
     result = compute_tipping_points(connection, min_n=3, min_years=4)
 
+    assert "start getting more expensive" in result.explanation
     assert "1994" in result.explanation
     assert "chevrolet" in result.explanation
-    assert "global scatter" in result.explanation
