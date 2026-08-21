@@ -140,5 +140,10 @@ Running-system screenshots live in `screenshots/` and are captured as features l
 | `step0.1.png` | Streamlit **Data Pipeline** tab (Phase 0 shell) |
 | `step0.2.png` | Streamlit **Original Analysis** tab (Phase 0 shell) |
 | `step0.3.png` | Streamlit **AI Insights** tab with the Generate Insights button |
+| `step3.1.png` | Part 3 error: missing `OPENAI_API_KEY` |
+| `step3.2.png` | Part 3 error: OpenAI quota exceeded |
+| `step3.3.png` | Part 3 error: could not reach the OpenAI API |
+| `step3.4.png` | Part 3 error: OpenAI API returned an error |
+| `step3.5.png` | Part 3 success: pytest unit tests passed |
 | `insights.png` | **AI Insights** with trend, anomaly, and correlation bullets |
 | `insights-missing-key.png` | **AI Insights** missing-`OPENAI_API_KEY` message |
