@@ -553,6 +553,14 @@ Log of AI assistance while building this assignment. Each entry records the date
 
 ---
 
+## 2026-08-23 — Drop Phase 0 shell screenshots (Cursor, Grok 4.6)
+
+**Prompt intent:** Remove `step0.1`–`step0.3` from the README table; they were empty-shell shots and not needed.
+
+**Accepted:** Deleted the three PNGs, dropped those README rows, marked change-plan Slice D complete, and cleared the stale “uncommitted” next-change note.
+
+---
+
 For every later AI session, append:
 
 1. Date and tool  

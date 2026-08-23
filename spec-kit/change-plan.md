@@ -28,7 +28,7 @@ T009–T022a. Scoring: Downloading data and loading (15).
 
 T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with the minimum-price trough for older vehicles. T024 report-renderer test and T033 report/chart screenshots collected 2026-08-23.
 
-## Slice D — Component 3 (AI insights)
+## Slice D — Component 3 (AI insights) (complete)
 
 T034–T042. Scoring: Generating AI insights (15). Payload contract aligned with the five frozen analyses (not the pre-T025 candidate groups). Model `gpt-4o-mini`, 30s timeout, mocked unit tests only.
 
@@ -75,4 +75,4 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 ## Next change
 
-Slice E / assignment Phase 5 complete. Remaining work is git history (Phase 4 Docker files and this Phase 5 evidence are still uncommitted) if the user asks for commits.
+All slices complete. Phase 4 Docker and Phase 5 evidence are committed. No further specified product work.

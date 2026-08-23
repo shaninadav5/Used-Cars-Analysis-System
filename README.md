@@ -137,9 +137,6 @@ Running-system screenshots live in `screenshots/`.
 
 | Screenshot | Shows |
 | --- | --- |
-| `step0.1.png` | Streamlit **Data Pipeline** tab (Phase 0 shell) |
-| `step0.2.png` | Streamlit **Original Analysis** tab (Phase 0 shell) |
-| `step0.3.png` | Streamlit **AI Insights** tab with the Generate Insights button |
 | `step1.1.png` | **Data Pipeline** after the real load: validation passed |
 | `step1.2.png` | Post-load checks: 377,748 rows, all five PASS |
 | `step2.1.png` | **Original Analysis** report heading |
