@@ -1,5 +1,27 @@
+# Supported run path: this file only. Host Python is optional for pytest.
+# Batch jobs (pipeline, analysis) are one-shot; the UI (app) stays up.
+# Run order: pipeline → analysis → app. See README for why depends_on is not used.
+
+name: used-cars
+
+x-shared: &shared
+  working_dir: /app
+  networks:
+    - used-cars
+  volumes:
+    # One shared workspace: DuckDB + reports, visible on the Windows host.
+    # A named volume would hide files inside Docker Desktop's VM.
+    - ./data:/app/data
+    - ./reports:/app/reports
+
+networks:
+  used-cars:
+    name: used-cars
+    driver: bridge
+
 services:
   pipeline:
+    <<: *shared
     build:
       context: .
       dockerfile: docker/Dockerfile.pipeline
@@ -10,21 +32,15 @@ services:
       KAGGLE_API_TOKEN: ${KAGGLE_API_TOKEN:-}
       KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
       KAGGLE_KEY: ${KAGGLE_KEY:-}
-    volumes:
-      - ./data:/app/data
-      - ./reports:/app/reports
-    working_dir: /app
 
   analysis:
+    <<: *shared
     build:
       context: .
       dockerfile: docker/Dockerfile.analysis
-    volumes:
-      - ./data:/app/data
-      - ./reports:/app/reports
-    working_dir: /app
 
   app:
+    <<: *shared
     build:
       context: .
       dockerfile: docker/Dockerfile.app
@@ -35,7 +51,4 @@ services:
         required: false
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-    volumes:
-      - ./data:/app/data
-      - ./reports:/app/reports
-    working_dir: /app
+    restart: unless-stopped
