@@ -82,7 +82,7 @@ def test_a_zero_price_fails_the_floor_check(connection):
     report = validate(connection, min_rows=1)
 
     assert "price floor" in report.failures
-    assert "0.00" in check(report, "price floor").detail
+    assert "$0.00" in check(report, "price floor").detail
 
 
 def test_a_price_above_the_ceiling_fails(connection):
@@ -91,6 +91,9 @@ def test_a_price_above_the_ceiling_fails(connection):
     report = validate(connection, min_rows=1)
 
     assert "price ceiling" in report.failures
+    assert "$3,600,028,000" in check(report, "price ceiling").detail
+    assert "$1,000,000" in check(report, "price ceiling").detail
+    assert ".00" not in check(report, "price ceiling").detail
 
 
 def test_nulls_in_a_key_column_fail_and_are_counted(connection):
@@ -159,7 +162,7 @@ def sample_report(passed=True):
     return ValidationReport(
         checks=(
             Check("row count", passed, "350,000 rows loaded (minimum 300,000)"),
-            Check("price floor", True, "minimum price 500.00 (must be > 0)"),
+            Check("price floor", True, "minimum price $500.00 (must be > 0)"),
         ),
         row_count=350_000,
         price_min=500.0,
@@ -195,7 +198,7 @@ def test_report_documents_every_cleaning_rule():
         "Read from source",
         "missing price, year, or manufacturer",
         "price <= 0",
-        "price > 1,000,000",
+        r"price > \$1,000,000",
         "exact duplicates within a chunk",
         "repeated id within a chunk",
         "exact duplicates across chunks",
@@ -208,13 +211,29 @@ def test_report_states_the_acquisition_source_and_log():
     text = render_report(
         sample_report(),
         sample_load(),
-        "Kaggle API",
+        "Kaggle API download (with automatic fallback to a local file)",
         ["No local dataset file; Kaggle credentials are set."],
     )
 
-    assert "Kaggle API" in text
-    assert "Kaggle credentials are set" in text
+    assert "**Source:** Kaggle API download" in text
+    assert "**Download status:**" in text
+    assert "downloaded via the Kaggle API" in text
     assert "vehicles.csv" in text
+
+
+def test_report_explains_local_file_skip_and_chunked_load():
+    text = render_report(
+        sample_report(),
+        sample_load(),
+        "Existing local file (with automatic fallback and support for the Kaggle API)",
+        ["A dataset file is already present, so the download was skipped."],
+    )
+
+    assert "**Source:** Existing local file" in text
+    assert "automatic fallback and support for the Kaggle API" in text
+    assert "memory-efficient blocks" in text
+    assert "download via the API was skipped" in text
+    assert "**Using existing dataset file:**" in text
 
 
 def test_report_explains_that_drop_counts_are_ordered():
@@ -222,6 +241,15 @@ def test_report_explains_that_drop_counts_are_ordered():
     text = render_report(sample_report(), sample_load(), "local file")
 
     assert "first rule that dropped it" in text
+    assert "## Data Cleaning & Filtering Process" in text
+    assert "426,880 records" in text
+    assert "350,000 records ready for database storage and analysis" in text
+    assert "## Database Loading" in text
+    assert "data/processed/vehicles.duckdb" in text
+    assert "in-process connection" in text
+    assert "## Post-Load Validation & Integrity Checks" in text
+    assert "automated post-load checks" in text
+    assert r"\$1,000,000" in text
 
 
 def test_report_reports_rows_without_an_id():
@@ -231,12 +259,13 @@ def test_report_reports_rows_without_an_id():
 
 
 def test_report_marks_overall_pass_and_fail():
-    assert "**Result:** PASS" in render_report(
-        sample_report(passed=True), sample_load(), "local file"
-    )
-    assert "**Result:** FAIL" in render_report(
-        sample_report(passed=False), sample_load(), "local file"
-    )
+    passed = render_report(sample_report(passed=True), sample_load(), "local file")
+    failed = render_report(sample_report(passed=False), sample_load(), "local file")
+
+    assert "**Result:** PASS" in passed
+    assert passed.lstrip().startswith("> This is a final quality stamp")
+    assert "**Result:** FAIL" in failed
+    assert "final quality stamp" not in failed
 
 
 def test_write_report_creates_the_reports_directory(tmp_path, monkeypatch):

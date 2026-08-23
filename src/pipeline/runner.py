@@ -40,8 +40,12 @@ EXIT_VALIDATION_FAILED = 1
 EXIT_NO_DATASET = 2
 
 SOURCE_LABELS = {
-    "local_file": "existing local file",
-    "kaggle_api": "Kaggle API download",
+    "local_file": (
+        "Existing local file (with automatic fallback and support for the Kaggle API)"
+    ),
+    "kaggle_api": (
+        "Kaggle API download (with automatic fallback to a local file)"
+    ),
 }
 
 
