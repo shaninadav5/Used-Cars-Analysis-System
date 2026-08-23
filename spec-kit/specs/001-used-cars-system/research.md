@@ -55,7 +55,7 @@ The OpenAI call uses `gpt-4o-mini` with a 30-second timeout and **no SDK retries
 2. Price-per-mile by drivetrain inside mileage buckets.
 3. State residual premium for Ford F-150 after year × mileage buckets.
 4. Dealer vs owner median gap from `/cto/` vs `/ctd/` in the URL, missing condition kept.
-5. Title–condition mismatch (salvage/rebuilt listed as excellent/like-new).
+5. Title–condition mismatch (salvage/rebuilt/parts-only listed as excellent/new/like-new).
 
 **Originality check:** The Kaggle dataset page and typical notebooks (price vs year including vintage spikes, odometer vs price, manufacturer counts, 4WD costs more, raw state price maps, cylinder-price correlation) were reviewed before this freeze. A global U-curve, a raw geographic map, and “cylinders in sports cars” were rejected as too close to public EDA. Dealer-vs-owner from the URL path and title–condition mismatch were not the main question in those notebooks.
 

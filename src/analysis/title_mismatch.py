@@ -1,9 +1,9 @@
 """Analysis 5: Title-Condition Mismatch.
 
-A salvage or rebuilt title advertised as excellent or like-new is the anomaly.
-Public notebooks rarely cross those two fields. The KPI is the share of
-premium-condition listings that carry a problem title, not a scatter of
-salvage asking prices.
+A salvage, rebuilt, or parts-only title advertised as excellent, new, or
+like-new is the anomaly. Public notebooks rarely cross those two fields. The
+KPI is the share of premium-condition listings that carry a problem title,
+not a scatter of salvage asking prices.
 """
 
 from __future__ import annotations
@@ -28,12 +28,13 @@ ANALYSIS_TITLE = "Title-Condition Mismatch Analysis"
 
 SQL_INTRO = (
     "The comparison is between the vehicle's **official legal title status** "
-    "(such as clean, rebuilt, or salvage) and the **verbal condition description** "
-    "chosen by the seller in the listing (such as excellent, good, or like new)."
+    "(such as clean, rebuilt, salvage, or parts only) and the **verbal condition "
+    "description** chosen by the seller in the listing (such as excellent, new, "
+    "like new, or good)."
 )
 
-PREMIUM_CONDITIONS = ("excellent", "like new")
-PROBLEM_TITLES = ("salvage", "rebuilt")
+PREMIUM_CONDITIONS = ("excellent", "new", "like new")
+PROBLEM_TITLES = ("salvage", "rebuilt", "parts only")
 
 
 def _labeled_sql(table: str) -> str:
@@ -137,7 +138,10 @@ class MismatchResult:
 
 
 def _kpi(kpi_row: pd.DataFrame) -> tuple[str, str]:
-    label = "Share of excellent/like-new listings with salvage or rebuilt title"
+    label = (
+        "Share of excellent/new/like-new listings with salvage, rebuilt, "
+        "or parts-only title"
+    )
     if kpi_row.empty:
         return label, "no rows"
     premium_n = int(kpi_row["premium_n"].iloc[0])
@@ -155,8 +159,8 @@ def _explain(kpi_row: pd.DataFrame, by_manufacturer: pd.DataFrame) -> str:
     _, value = _kpi(kpi_row)
     if "no premium" in value or value == "no rows":
         return (
-            "There were no excellent or like-new listings, so a title-condition "
-            "mismatch rate could not be computed."
+            "There were no excellent, new, or like-new listings, so a "
+            "title-condition mismatch rate could not be computed."
         )
     premium_n = int(kpi_row["premium_n"].iloc[0])
     mismatch_n = int(kpi_row["mismatch_n"].iloc[0])
@@ -174,16 +178,18 @@ def _explain(kpi_row: pd.DataFrame, by_manufacturer: pd.DataFrame) -> str:
         )
     return (
         "This is not a price histogram or a salvage scatter, but rather a "
-        "cross-tabulation of legal title status (salvage or rebuilt) against "
-        "the seller-declared physical condition (excellent or like new). The "
+        "cross-tabulation of legal title status (salvage, rebuilt, or "
+        "parts only) against the seller-declared physical condition "
+        "(excellent, new, or like new). The "
         f"analysis reveals that {rate:.2f}% of premium listings "
         f"({mismatch_n:,} out of {premium_n:,}) exhibit this mismatch"
-        f"{top_clause}. A salvage-titled vehicle sold under an \"excellent\" "
-        "condition label represents a critical market anomaly—suggesting either "
-        "that the condition field is used purely as marketing copy or that "
-        "listings are masking branded titles. This mismatch rate serves as a "
-        "key performance indicator (KPI) for evaluating transparency and "
-        "reporting reliability in used-car classifieds."
+        f"{top_clause}. A salvage- or parts-only-titled vehicle sold under "
+        "an \"excellent\" or \"new\" condition label represents a critical market "
+        "anomaly—suggesting either that the condition field is used purely "
+        "as marketing copy or that listings are masking branded titles. This "
+        "mismatch rate serves as a key performance indicator (KPI) for "
+        "evaluating transparency and reporting reliability in used-car "
+        "classifieds."
     )
 
 

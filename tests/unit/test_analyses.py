@@ -19,6 +19,7 @@ from src.analysis.dealer_owner import (
 )
 from src.analysis.price_per_mile import (
     ANALYSIS_TITLE as PRICE_PER_MILE_TITLE,
+    EXPLANATION as PRICE_PER_MILE_EXPLANATION,
     HIGH_MILEAGE_BUCKET,
     compute_price_per_mile,
     high_mileage_sql,
@@ -32,6 +33,9 @@ from src.analysis.state_premium import (
 )
 from src.analysis.tipping_age import (
     ANALYSIS_TITLE,
+    EXPLANATION,
+    MAX_CHART_BRANDS,
+    chart_manufacturers,
     compute_tipping_points,
     trough_sql,
     write_tipping_chart,
@@ -165,6 +169,24 @@ def test_the_sql_text_is_what_runs(connection):
     connection.execute(sql).fetchdf()
 
 
+def test_chart_includes_the_latest_trough_brand_not_only_the_earliest():
+    """Porsche is the latest KPI brand; the old head(8) cut it off the plot."""
+    troughs = pd.DataFrame(
+        {
+            "manufacturer": [f"brand{i}" for i in range(MAX_CHART_BRANDS)] + ["porsche"],
+            "trough_year": list(range(1980, 1980 + MAX_CHART_BRANDS)) + [2005],
+            "trough_median": [5000] * (MAX_CHART_BRANDS + 1),
+        }
+    )
+
+    brands = chart_manufacturers(troughs)
+
+    assert "porsche" in brands
+    assert brands[-1] == "porsche"
+    assert len(brands) == MAX_CHART_BRANDS
+    assert "brand0" in brands
+
+
 def test_chart_is_written_even_when_there_are_no_collectors(connection, tmp_path):
     load_rows(
         connection,
@@ -177,7 +199,9 @@ def test_chart_is_written_even_when_there_are_no_collectors(connection, tmp_path
     assert path.stat().st_size > 0
 
 
-def test_explanation_names_the_trough(connection):
+def test_explanation_includes_trough_facts_and_the_collector_asset_writeup(
+    connection,
+):
     rows = []
     for year, price in ((1988, 20000), (1994, 7000), (2000, 16000), (2008, 25000)):
         for _ in range(4):
@@ -196,6 +220,7 @@ def test_explanation_names_the_trough(connection):
     assert "start getting more expensive" in result.explanation
     assert "1994" in result.explanation
     assert "chevrolet" in result.explanation
+    assert result.explanation.endswith(EXPLANATION)
 
 
 def test_the_analysis_title_names_the_turn_from_depreciation_to_appreciation():
@@ -257,6 +282,11 @@ def test_high_mileage_kpi_compares_4wd_to_fwd(connection):
     )
     assert four == pytest.approx(18000 / 180000)
     assert fwd == pytest.approx(9000 / 180000)
+    assert "highest value retention" in result.kpi_value
+    assert "Key Delta" in result.kpi_value
+    assert "\\text{mi}" in result.kpi_value
+    assert "\n\n" in result.kpi_value
+    assert result.explanation == PRICE_PER_MILE_EXPLANATION
 
 
 def test_low_mileage_rows_do_not_enter_the_kpi(connection):
@@ -490,6 +520,36 @@ def test_salvage_listed_as_excellent_counts_as_a_mismatch(connection):
 
     assert result.kpi_value.startswith("20.00%")
     assert "2 of 10" in result.kpi_value.replace(",", "")
+    assert "cross-tabulation" in result.explanation
+    assert "20.00%" in result.explanation
+    assert "2 out of 10" in result.explanation.replace(",", "")
+    assert "ford" in result.explanation.lower()
+    assert "KPI" in result.explanation
+
+
+def test_salvage_listed_as_new_counts_as_a_mismatch(connection):
+    rows = _mismatch_row("ford", "new", "clean", n=8)
+    rows += _mismatch_row("ford", "new", "salvage", n=2)
+    load_rows(connection, rows)
+
+    result = compute_title_mismatch(connection, min_n=3)
+
+    assert int(result.kpi_row["mismatch_n"].iloc[0]) == 2
+    assert result.kpi_value.startswith("20.00%")
+    assert "new" in mismatch_kpi_sql()
+
+
+def test_parts_only_excellent_counts_as_a_mismatch(connection):
+    rows = _mismatch_row("honda", "excellent", "clean", n=8)
+    rows += _mismatch_row("honda", "excellent", "parts only", n=2)
+    load_rows(connection, rows)
+
+    result = compute_title_mismatch(connection, min_n=3)
+    mismatch_n = int(result.kpi_row["mismatch_n"].iloc[0])
+
+    assert mismatch_n == 2
+    assert result.kpi_value.startswith("20.00%")
+    assert "parts only" in mismatch_kpi_sql()
 
 
 def test_rebuilt_like_new_counts_and_missing_condition_does_not(connection):
@@ -520,7 +580,10 @@ def test_mismatch_sql_is_what_runs(connection):
     sql = mismatch_kpi_sql()
 
     assert "salvage" in sql
+    assert "rebuilt" in sql
+    assert "parts only" in sql
     assert "excellent" in sql
+    assert "'new'" in sql
     connection.execute(sql).fetchdf()
 
 
