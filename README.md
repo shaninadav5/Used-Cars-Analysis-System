@@ -6,7 +6,7 @@ End-to-end analysis of the [Craigslist Used Cars dataset](https://www.kaggle.com
 
 Development follows **Spec-Driven Development** with [GitHub spec-kit](https://github.com/github/spec-kit).
 
-> **Status:** `pipeline` loads 377,748 listings; **Data Pipeline** shows the validation report; **Original Analysis** shows the five-analysis Markdown report; **AI Insights** sends aggregates to `gpt-4o-mini`.
+> **Status:** `pipeline` loads 377,748 listings; **Data Pipeline** shows the validation report; **Original Analysis** shows the five-analysis Markdown report; **AI Insights** sends aggregates to `gpt-4o-mini`. Assignment Phase 5 evidence is in `screenshots/` and `AI_USAGE_LOG.md`.
 
 ## Spec-kit / SDD
 
@@ -59,7 +59,7 @@ docker compose run --rm analysis
 docker compose up --build app
 ```
 
-Open http://localhost:8501
+Open http://127.0.0.1:8501/
 
 ### Unix (macOS / Linux)
 
@@ -72,10 +72,10 @@ docker compose run --rm analysis
 docker compose up --build app
 ```
 
-Open http://localhost:8501
+Open http://127.0.0.1:8501/
 
 No Kaggle token? Download the dataset from the
-[dataset page](https://www.kaggle.com/datasets/austinreese/craigslist-vehicles)
+[dataset page](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data)
 and drop the `.zip` or `.csv` into `data/raw/` instead. An existing file always
 wins over the API, so the ~275 MB download happens at most once; later runs
 reuse it and rebuild the table from scratch.
@@ -133,17 +133,34 @@ All AI assistance during development is logged in [`AI_USAGE_LOG.md`](AI_USAGE_L
 
 ## Screenshots
 
-Running-system screenshots live in `screenshots/` and are captured as features land.
+Running-system screenshots live in `screenshots/`.
 
 | Screenshot | Shows |
 | --- | --- |
 | `step0.1.png` | Streamlit **Data Pipeline** tab (Phase 0 shell) |
 | `step0.2.png` | Streamlit **Original Analysis** tab (Phase 0 shell) |
 | `step0.3.png` | Streamlit **AI Insights** tab with the Generate Insights button |
+| `step1.1.png` | **Data Pipeline** after the real load: validation passed |
+| `step1.2.png` | Post-load checks: 377,748 rows, all five PASS |
+| `step2.1.png` | **Original Analysis** report heading |
+| `step2.1b.png` | Analysis 1 SQL section (collapsed query) |
+| `step2.2.png` | Analysis 1 KPI (20 brands; Ford 1985 / Porsche 2005) and trough chart |
+| `step2.3.png` | Analysis 2 KPI (4WD +88.5% vs FWD at 150k+) |
+| `step2.3-chart.png` | Analysis 2 drivetrain box plot |
+| `step2.4.png` | Analysis 3 F-150 state premium (UT +12.8%, MD −13.9%) |
+| `step2.5.png` | Analysis 4 dealer tax (+103.3% average) |
+| `step2.6.png` | Analysis 5 mismatch 4.14% (4,613 of 111,447) and heatmap |
+| `collector_tipping_age.png` | Chart file for analysis 1 |
+| `price_per_mile_by_drivetrain.png` | Chart file for analysis 2 |
+| `state_model_premium.png` | Chart file for analysis 3 |
+| `dealer_vs_owner.png` | Chart file for analysis 4 |
+| `title_condition_mismatch.png` | Chart file for analysis 5 |
 | `step3.1.png` | Part 3 error: missing `OPENAI_API_KEY` |
 | `step3.2.png` | Part 3 error: OpenAI quota exceeded |
 | `step3.3.png` | Part 3 error: could not reach the OpenAI API |
 | `step3.4.png` | Part 3 error: OpenAI API returned an error |
 | `step3.5.png` | Part 3 success: pytest unit tests passed |
+| `step5.1.png` | **AI Insights** tab with Generate Insights and cache note |
+| `step5.2.png` | Cached trend, anomaly, and correlation bullets |
 | `insights.png` | **AI Insights** with trend, anomaly, and correlation bullets |
 | `insights-missing-key.png` | **AI Insights** missing-`OPENAI_API_KEY` message |

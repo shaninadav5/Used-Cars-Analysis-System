@@ -2,6 +2,8 @@
 
 Log of AI assistance while building this assignment. Each entry records the date, tool, intent, what was accepted, and what was changed by hand. Required deliverable.
 
+**Audit (2026-08-23):** Every Cursor session from the Phase 0 plan through assignment Phase 5 is listed below. Entries include what the model proposed, what was kept, and what the user rejected or rewrote (year rounding, dataset slug, quota-vs-timeout, title-mismatch `parts only` / `new`). No session was found that produced committed behavior without a log line. This Phase 5 session is the last entry.
+
 ---
 
 ## 2026-08-20 — Execution plan (Cursor Grok 4.6)
@@ -510,6 +512,44 @@ Log of AI assistance while building this assignment. Each entry records the date
 **Prompt intent:** Finish Phase 3: screenshots and `feat: insights` then `test: insights`.
 
 **Accepted:** `screenshots/insights.png` (cached trend/anomaly/correlation) and `screenshots/insights-missing-key.png` (clear missing-key message). Compose `OPENAI_API_KEY` restored to `${OPENAI_API_KEY:-}` after the missing-key capture.
+
+---
+
+## 2026-08-21 — Include parts-only in title mismatch (Cursor, Grok 4.6)
+
+**Prompt intent:** Include `parts only` titles listed as excellent/like-new in Analysis 5 calculations.
+
+**Accepted:** `PROBLEM_TITLES` is now salvage, rebuilt, and parts only. Spec/research/change-plan updated. Unit test added.
+
+---
+
+## 2026-08-23 — Add new to title-mismatch premium set (Cursor, Grok 4.6)
+
+**Prompt intent:** Include `new` with excellent/like-new in the Analysis 5 KPI.
+
+**Accepted:** `PREMIUM_CONDITIONS` is excellent, new, like new. `good` and `fair` stay out.
+
+---
+
+## 2026-08-23 — Phase 4 Docker polish (Cursor, Grok 4.6)
+
+**Prompt intent:** Start Phase 4 — Docker as a first-class deliverable.
+
+**Accepted:** Restored the Insights Streamlit UI from git (working copy had been stubbed). Kept documented run order instead of `depends_on`. README notes `127.0.0.1:8501` on Windows. T043/T045 marked done.
+
+---
+
+## 2026-08-23 — Phase 5 polish and evidence (Cursor, Grok 4.6)
+
+**Prompt intent:** Continue to assignment Phase 5 (Slice E leftover + US2 evidence): tests, screenshots, AI-log audit, spec converge.
+
+**AI produced:** Confirmed T024 already existed (`tests/unit/test_report.py`, 10 tests). Host `pytest tests/unit` → 196 passed. Captured Streamlit presentation screenshots (`step1.1`–`step1.2`, `step2.1`–`step2.6`, `step5.1`–`step5.2`) and copied the five generated chart PNGs into `screenshots/`. Rewrote `analyze-report.md`; aligned plan/spec/quickstart/change-plan drift (frozen analyses, `127.0.0.1`, assignment Phase 5 = tasks.md Phase 6).
+
+**Accepted:** Screenshot pack and the spec-kit drift fixes. T024/T033/T044/T046/T047 marked done.
+
+**Changed by hand / project constraints:** Did not commit (user did not ask). Did not add `depends_on`. Did not fold `good`/`fair` into the Analysis 5 KPI.
+
+**Verification:** App on http://127.0.0.1:8501 shows validation 377,748, five analyses including Analysis 5 4.14% (4,613 of 111,447), and cached trend/anomaly/correlation. Unit suite 196 passed.
 
 ---
 

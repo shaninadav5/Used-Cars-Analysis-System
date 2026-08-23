@@ -24,17 +24,19 @@ T009–T022a. Scoring: Downloading data and loading (15).
 
 **Exit:** `docker compose run --rm pipeline` writes `data/processed/vehicles.duckdb`, prints a passing validation summary, exits 0, and leaves the validation report.
 
-## Slice C — Component 2 (original analysis)
+## Slice C — Component 2 (original analysis) (complete)
 
-T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with the minimum-price trough for older vehicles.
+T023–T033. Scoring: Original analysis and insights (20). Five questions frozen after the notebook check (research.md R5). Implementation is one analysis at a time, starting with the minimum-price trough for older vehicles. T024 report-renderer test and T033 report/chart screenshots collected 2026-08-23.
 
 ## Slice D — Component 3 (AI insights)
 
 T034–T042. Scoring: Generating AI insights (15). Payload contract aligned with the five frozen analyses (not the pre-T025 candidate groups). Model `gpt-4o-mini`, 30s timeout, mocked unit tests only.
 
-## Slice E — Hardening deliverables
+## Slice E — Hardening deliverables (complete)
 
-T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI usage log (5). Re-check SDD pack (15).
+T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI usage log (5). Re-check SDD pack (15). T043/T045: Compose-only path, `used-cars` network, shared `./data` and `./reports` bind mounts, no `depends_on` (documented), images `python:3.11-slim-bookworm`, pinned `requirements.txt`, README Windows + Unix + `127.0.0.1` fallback. T044 AI-log audit, T046 spec re-analyze, and T047 presentation screenshots done 2026-08-23.
+
+**Phase numbering:** assignment Phase 5 is this slice (tasks.md Phase 6, T043–T047). tasks.md Phase 5 is User Story 3 (insights), already complete.
 
 ## Drift log
 
@@ -65,6 +67,12 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 
 | 2026-08-21 | Quota 429 shown as a network error | OpenAI SDK default retries turned insufficient_quota into APITimeoutError. Set `max_retries=0` so 429 maps to `QUOTA_EXCEEDED`. |
 
+| 2026-08-21 | Title mismatch KPI counted only salvage and rebuilt | User asked to include `parts only` listed as excellent/like-new. Added to `PROBLEM_TITLES`. Volume is small (~20 premium rows) but the mismatch is the same kind. |
+
+| 2026-08-23 | Title mismatch premium set omitted `new` | User asked to add `new` next to excellent/like-new. Same extreme claim; `good`/`fair` stay out. |
+| 2026-08-23 | `analyze-report.md` still called analyses *candidates* and Phase 0 stubs | Re-ran the spec/plan/tasks check after US1–US3. Analyses are frozen; stubs are gone. Report rewritten; plan gate V and spec Status updated. |
+| 2026-08-23 | Assignment “Phase 5” vs tasks.md Phase 5 | Assignment Phase 5 is Slice E (T043–T047 / tasks.md Phase 6). tasks.md Phase 5 is US3 insights. Documented here so graders do not look for a second insights slice. |
+
 ## Next change
 
-Slice D complete (T034–T042). Next: T033 analysis screenshots, then Slice E polish (T043–T047).
+Slice E / assignment Phase 5 complete. Remaining work is git history (Phase 4 Docker files and this Phase 5 evidence are still uncommitted) if the user asks for commits.

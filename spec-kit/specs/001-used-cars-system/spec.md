@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-20
 
-**Status**: Specified (Phase 1 pipeline complete; five original analyses complete; Generate Insights complete)
+**Status**: Specified (pipeline, five original analyses, Generate Insights, Docker polish, and Phase 5 evidence complete)
 
 **Input**: User description: "Build an end-to-end used-cars data analysis system: download the Craigslist vehicles dataset, load it into DuckDB without an external DB server, run five original analyses with SQL/numbers/graphs/explanations and an auto-generated Markdown report, and generate AI insights from a Streamlit button using OpenAI gpt-4o-mini. All three components run in Docker Compose. Development follows spec-kit SDD."
 
@@ -86,7 +86,7 @@ Public notebooks already do overall price histograms, top manufacturers, missing
 2. **Price-per-Mile by Drivetrain** — is dollars-per-mile (`price / odometer`) different for 4WD vs FWD across mileage buckets? Drop null, non-positive, and odometer above 500,000. Map `awd` into 4WD; the source values are `4wd` / `fwd` / `rwd`. Buckets: 0–50k, 50–100k, 100–150k, 150k+. KPI: median dollars-per-mile in the 150k+ bracket, plus the 4WD vs FWD percent gap. Chart: grouped box plot (bucket × drivetrain). Not a raw “4WD costs more” bar.
 3. **State Model Premium** — how does Ford F-150 price vary by state after holding year and mileage fixed? Match `f-150` / `f150` / `f 150`. Each listing is compared to the national median in the same year band and mileage band; the state KPI is the median of those gaps. SQL only; no regression. Minimum 30 listings per state. KPI: largest premium and deepest discount. Chart: horizontal bars of the ten highest and ten lowest states. Not a raw choropleth of average pickup prices.
 4. **Dealer vs. Owner Price Gap** — how large is the price gap between dealers and private owners at the same declared condition? Seller type from the URL (`/ctd/` dealer, `/cto/` owner). Missing `condition` is kept as its own group. KPI: average percent “dealer tax” across condition levels that have both sides (minimum 50 listings per cell). Chart: grouped bars of median price by condition and seller. Not a raw dealer-vs-owner average that ignores condition. The written explanation records that the tax is not uniform: well-defined labels (like new, fair) sit near 30%, while vague labels (good, missing) mix different inventory and inflate the gap.
-5. **Title-Condition Mismatch Analysis** — what share of excellent or like-new listings carry a salvage or rebuilt title? KPI: mismatch count / premium-condition listings. Chart: heatmap of title_status × condition counts, not a salvage-price scatter. Manufacturer rates are reported for brands with at least 50 premium listings.
+5. **Title-Condition Mismatch Analysis** — what share of excellent, new, or like-new listings carry a salvage, rebuilt, or parts-only title? KPI: mismatch count / premium-condition listings. Chart: heatmap of title_status × condition counts, not a salvage-price scatter. Manufacturer rates are reported for brands with at least 50 premium listings.
 
 ---
 
@@ -173,5 +173,5 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - The candidate may use a Kaggle account; if API access is blocked, a manually downloaded zip is acceptable if documented.
 - OpenAI API use may incur cost; the payload MUST stay small.
 - Column names follow the public Craigslist vehicles dataset (`price`, `year`, `manufacturer`, `odometer`, `fuel`, `transmission`, `drive`, `title_status`, `condition`, `state`, `lat`, `long`, `posting_date`, `id`, etc.).
-- Phase 0 delivers SDD artifacts plus a Compose shell only; US1–US3 behavior is implemented in later phases.
+- Phase 0 delivered SDD artifacts plus a Compose shell only; US1–US3 and the Phase 5 evidence pack are now implemented.
 - Published versions of this dataset differ in row count (roughly 426k–500k). The 300,000-row validation threshold is a sanity floor after cleaning, not an exact expected count.

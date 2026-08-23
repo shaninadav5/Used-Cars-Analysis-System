@@ -37,7 +37,7 @@ docker compose run --rm analysis
 docker compose up --build app
 ```
 
-Open http://localhost:8501 — **Data Pipeline** shows `reports/pipeline_validation.md`; **Original Analysis** shows the generated report and charts after those services have been run.
+Open http://127.0.0.1:8501/ (`localhost` often fails in isolated Windows browsers). **Data Pipeline** shows `reports/pipeline_validation.md`; **Original Analysis** shows the generated report and charts after those services have been run.
 
 ## Unit tests (later: inside the same Python env / image)
 
@@ -51,7 +51,7 @@ On the host (optional, if dependencies are installed):
 py -3 -m pytest tests/unit -q
 ```
 
-## Full product run order (after later phases)
+## Full product run order
 
 1. Place dataset or Kaggle creds  
 2. `docker compose run --rm pipeline`  

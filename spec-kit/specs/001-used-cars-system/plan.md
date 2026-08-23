@@ -38,7 +38,7 @@ Build a three-service Docker Compose system that (1) downloads/cleans Craigslist
 | II. Three Dockerized components | PASS | `pipeline`, `analysis`, `app` in Compose |
 | III. In-process DuckDB only | PASS | File-backed DuckDB, no server |
 | IV. Unit tests only | PASS | `tests/unit/`; mocks for Kaggle/OpenAI; no full CSV in pytest |
-| V. Original analyses + honest failures | PASS | Five candidate analyses listed in spec; three AI error cases specified |
+| V. Original analyses + honest failures | PASS | Five frozen original analyses in spec (research.md R5); three AI error cases specified |
 
 Re-check after design: still PASS. Complexity Tracking is empty.
 

@@ -65,7 +65,7 @@
 - [x] T020a [US1] Write the validation summary to `reports/pipeline_validation.md` and return a non-zero exit code on any failure (renderer, writer, and `exit_code` implemented; the CLI consumes them in T021)
 - [x] T021 [US1] Wire CLI entry `src/pipeline/__main__.py` and Compose `pipeline` service (orchestration in `src/pipeline/runner.py`; exit codes 0 pass, 1 validation failed, 2 no dataset)
 - [x] T022 [US1] Update README with Kaggle credentials, manual zip placement, and the pipeline run command
-- [x] T022a [US1] Run the pipeline in Docker on the real dataset (426,880 read, 377,748 loaded, all checks passing, re-run reuses the local zip and rebuilds the table); screenshot of the validation output pending from the user
+- [x] T022a [US1] Run the pipeline in Docker on the real dataset (426,880 read, 377,748 loaded, all checks passing, re-run reuses the local zip and rebuilds the table); validation UI evidence in `screenshots/step1.1.png` and `screenshots/step1.2.png`
 
 **Checkpoint**: US1 is demonstrable independently
 
@@ -80,7 +80,7 @@
 ### Tests for User Story 2
 
 - [x] T023 [P] [US2] Unit tests for each analysis aggregator on tiny in-memory DuckDB in `tests/unit/test_analyses.py` (all five analyses covered)
-- [ ] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
+- [x] T024 [P] [US2] Unit test that report renderer includes five required headings in `tests/unit/test_report.py`
 
 ### Implementation for User Story 2
 
@@ -89,10 +89,10 @@
 - [x] T027 [P] [US2] Implement analysis 2 SQL + chart in `src/analysis/` (`price_per_mile.py`: dollars-per-mile by drivetrain in mileage buckets)
 - [x] T028 [P] [US2] Implement analysis 3 SQL + chart in `src/analysis/` (`state_premium.py`: F-150 premium vs national cell median by state)
 - [x] T029 [P] [US2] Implement analysis 4 SQL + chart in `src/analysis/` (`dealer_owner.py`: dealer tax from `/ctd/` vs `/cto/` at the same condition)
-- [x] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/` (`title_mismatch.py`: salvage/rebuilt share among excellent/like-new listings)
+- [x] T030 [P] [US2] Implement analysis 5 SQL + chart in `src/analysis/` (`title_mismatch.py`: salvage/rebuilt/parts-only share among excellent/new/like-new listings)
 - [x] T031 [US2] Implement Markdown report writer `src/analysis/report.py`
 - [x] T032 [US2] Wire `analysis` Compose service and Streamlit report tab
-- [ ] T033 [US2] Capture screenshots of report and five charts
+- [x] T033 [US2] Capture screenshots of report and five charts
 
 **Checkpoint**: US1 + US2 demonstrable
 
@@ -125,11 +125,11 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T043 [P] Finish README (architecture, SDD pointer, run order, tests, screenshots)
-- [ ] T044 [P] Audit `AI_USAGE_LOG.md` for every AI session
-- [ ] T045 Confirm `docker-compose.yml` is the supported run path; pin image/deps
-- [ ] T046 Run `/speckit-analyze` mentally against spec/plan/tasks; fix drift in change-plan
-- [ ] T047 Collect presentation screenshots under `screenshots/`
+- [x] T043 [P] Finish README (architecture, SDD pointer, run order, tests, screenshots)
+- [x] T044 [P] Audit `AI_USAGE_LOG.md` for every AI session
+- [x] T045 Confirm `docker-compose.yml` is the supported run path; pin image/deps
+- [x] T046 Run `/speckit-analyze` mentally against spec/plan/tasks; fix drift in change-plan
+- [x] T047 Collect presentation screenshots under `screenshots/`
 
 ---
 
