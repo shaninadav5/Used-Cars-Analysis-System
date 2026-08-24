@@ -30,7 +30,7 @@ T023–T033. Scoring: Original analysis and insights (20). Five questions frozen
 
 ## Slice D — Component 3 (AI insights) (complete)
 
-T034–T042. Scoring: Generating AI insights (15). Payload contract aligned with the five frozen analyses (not the pre-T025 candidate groups). Model `gpt-4o-mini`, 30s timeout, mocked unit tests only.
+T034–T042. Scoring: Generating AI insights (15). Payload contract aligned with the five frozen analyses (not the pre-T025 candidate groups). Model `gemini-3.6-flash`, 30s timeout, mocked unit tests only.
 
 ## Slice E — Hardening deliverables (complete)
 
@@ -72,6 +72,12 @@ T043–T047. Scoring: Docker polish (15), testing (10), documentation (5), AI us
 | 2026-08-23 | Title mismatch premium set omitted `new` | User asked to add `new` next to excellent/like-new. Same extreme claim; `good`/`fair` stay out. |
 | 2026-08-23 | `analyze-report.md` still called analyses *candidates* and Phase 0 stubs | Re-ran the spec/plan/tasks check after US1–US3. Analyses are frozen; stubs are gone. Report rewritten; plan gate V and spec Status updated. |
 | 2026-08-23 | Assignment “Phase 5” vs tasks.md Phase 5 | Assignment Phase 5 is Slice E (T043–T047 / tasks.md Phase 6). tasks.md Phase 5 is US3 insights. Documented here so graders do not look for a second insights slice. |
+
+| 2026-08-24 | OpenAI project had no remaining credit for a live Insights call | User switched Generate Insights to Gemini `gemini-2.0-flash` (`GEMINI_API_KEY`). Same payload, parser, error cases, and cache. Recorded in spec.md FR-008, constitution 1.1.0, and `src/insights/client.py`. |
+| 2026-08-24 | Live Generate Insights returned the generic Gemini API error | `gemini-2.0-flash` is retired (404 NOT_FOUND). Switched to `gemini-3.6-flash` (API replacement). Key was valid. Constitution 1.1.1. |
+| 2026-08-24 | Insight bullets mashed prices into italic math | Streamlit markdown parsed `$3,400`…`$3,997` as KaTeX. Escape `$` (and other markdown) in insight copy before render. |
+| 2026-08-24 | Component 3 needed named Gemini 400 / 403 / 404 errors | Added FR-009b. `INVALID_ARGUMENT`, `PERMISSION_DENIED`, and `NOT_FOUND` each get a dedicated Streamlit message instead of the generic API error. |
+| 2026-08-25 | Live Gemini Insights errors needed a grader-facing record | User demonstrated all four Gemini Insights errors in the live UI (missing key, network, invalid response, generic API error). PNGs in `screenshots/gemini-*.png`. |
 
 ## Next change
 

@@ -4,8 +4,11 @@ from src.common.messages import (
     INSIGHTS_STUB,
     INVALID_RESPONSE,
     API_ERROR,
+    INVALID_ARGUMENT,
     MISSING_API_KEY,
+    MODEL_NOT_FOUND,
     NETWORK_ERROR,
+    PERMISSION_DENIED,
     PIPELINE_STUB,
     QUOTA_EXCEEDED,
     VALIDATION_NOT_RUN,
@@ -25,6 +28,9 @@ def test_user_messages_are_non_empty():
         INVALID_RESPONSE,
         QUOTA_EXCEEDED,
         API_ERROR,
+        INVALID_ARGUMENT,
+        PERMISSION_DENIED,
+        MODEL_NOT_FOUND,
         VALIDATION_PASSED_STAMP,
     ):
         assert isinstance(text, str) and text.strip()

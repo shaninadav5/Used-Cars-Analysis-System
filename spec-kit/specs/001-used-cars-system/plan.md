@@ -6,13 +6,13 @@
 
 ## Summary
 
-Build a three-service Docker Compose system that (1) downloads/cleans Craigslist vehicle listings into DuckDB, (2) runs five original SQL analyses and writes a Markdown report with charts, and (3) exposes a Streamlit UI whose Generate Insights button sends aggregated stats to OpenAI `gpt-4o-mini`. Development is spec-kit SDD. Phase 0 of this plan is scaffold only.
+Build a three-service Docker Compose system that (1) downloads/cleans Craigslist vehicle listings into DuckDB, (2) runs five original SQL analyses and writes a Markdown report with charts, and (3) exposes a Streamlit UI whose Generate Insights button sends aggregated stats to Gemini `gemini-3.6-flash`. Development is spec-kit SDD. Phase 0 of this plan is scaffold only.
 
 ## Technical Context
 
 **Language/Version**: Python 3.11+ (images: `python:3.11-slim`; local toolchain may be 3.12)
 
-**Primary Dependencies**: pandas, duckdb, matplotlib, seaborn, streamlit, openai, pytest, kaggle (optional at runtime)
+**Primary Dependencies**: pandas, duckdb, matplotlib, seaborn, streamlit, google-genai, pytest, kaggle (optional at runtime)
 
 **Storage**: DuckDB file `data/processed/vehicles.duckdb` (in-process, no DB server)
 
@@ -37,7 +37,7 @@ Build a three-service Docker Compose system that (1) downloads/cleans Craigslist
 | I. Spec before code | PASS | Spec, plan, tasks, and change plan exist before pipeline/analysis logic |
 | II. Three Dockerized components | PASS | `pipeline`, `analysis`, `app` in Compose |
 | III. In-process DuckDB only | PASS | File-backed DuckDB, no server |
-| IV. Unit tests only | PASS | `tests/unit/`; mocks for Kaggle/OpenAI; no full CSV in pytest |
+| IV. Unit tests only | PASS | `tests/unit/`; mocks for Kaggle/Gemini; no full CSV in pytest |
 | V. Original analyses + honest failures | PASS | Five frozen original analyses in spec (research.md R5); three AI error cases specified |
 
 Re-check after design: still PASS. Complexity Tracking is empty.
@@ -69,7 +69,7 @@ Runtime spec-kit copies also live under `.specify/` (CLI templates, scripts, con
 src/
 ├── pipeline/          # Component 1 — download, clean, load, validate
 ├── analysis/          # Component 2 — SQL analyses, charts, Markdown report
-├── insights/          # Component 3 helpers — payload, OpenAI client, parsing
+├── insights/          # Component 3 helpers — payload, Gemini client, parsing
 ├── app/               # Streamlit UI
 └── common/            # shared messages and paths
 

@@ -1,7 +1,7 @@
 <!--
 Sync Impact Report
-- Version change: (template) → 1.0.0
-- Modified principles: placeholders → I–V named below
+- Version change: 1.1.0 → 1.1.1
+- Modified principles: Development Constraints AI model Gemini gemini-2.0-flash → gemini-3.6-flash (2.0 retired)
 - Added sections: Development Constraints; Quality Gates & Workflow
 - Removed sections: none
 - Follow-up TODOs: none
@@ -44,7 +44,7 @@ required in-process data structure.
 
 Automated tests MUST be pytest unit tests of pure functions and isolated
 modules (cleaning, validation, SQL helpers on tiny in-memory data, prompt
-builders, response parsers). Tests MUST NOT call Kaggle, OpenAI, the full
+builders, response parsers). Tests MUST NOT call Kaggle, Gemini, the full
 Craigslist CSV, or Docker as a test harness.
 
 **Rationale:** The assignment allows unit tests only and forbids integration
@@ -68,7 +68,7 @@ fail the insights rubric and leak credentials.
 - Language: Python 3.11 or newer.
 - UI: Streamlit.
 - Analysis libraries: pandas, matplotlib, seaborn.
-- AI model: OpenAI API, `gpt-4o-mini`.
+- AI model: Gemini API, `gemini-3.6-flash`.
 - Version control: Git with a readable commit history (spec → scaffold →
   each component → tests → docs). One dump commit at the end is not acceptable.
 - Documentation is living: `README.md` and `AI_USAGE_LOG.md` MUST be updated in
@@ -100,4 +100,4 @@ This constitution supersedes ad-hoc chat decisions when they conflict.
 - **Compliance review.** Each implementation slice MUST be checkable against
   the constitution. Unjustified violations block considering that slice done.
 
-**Version**: 1.0.0 | **Ratified**: 2026-08-20 | **Last Amended**: 2026-08-20
+**Version**: 1.1.1 | **Ratified**: 2026-08-20 | **Last Amended**: 2026-08-24

@@ -1,12 +1,12 @@
 # Used Cars Analysis System
 
-End-to-end analysis of the [Craigslist Used Cars dataset](https://www.kaggle.com/datasets/austinreese/craigslist-vehicles) (~500,000 listings): Dockerized data pipeline into **DuckDB**, five **original** analyses with an auto-generated Markdown report, and **AI insights** from Streamlit via OpenAI `gpt-4o-mini`.
+End-to-end analysis of the [Craigslist Used Cars dataset](https://www.kaggle.com/datasets/austinreese/craigslist-vehicles) (~500,000 listings): Dockerized data pipeline into **DuckDB**, five **original** analyses with an auto-generated Markdown report, and **AI insights** from Streamlit via Gemini `gemini-3.6-flash`.
 
 **Supported run path: `docker-compose.yml` only.** Host Python is optional for pytest. Three services: `pipeline`, `analysis`, `app`.
 
 Development follows **Spec-Driven Development** with [GitHub spec-kit](https://github.com/github/spec-kit).
 
-> **Status:** `pipeline` loads 377,748 listings; **Data Pipeline** shows the validation report; **Original Analysis** shows the five-analysis Markdown report; **AI Insights** sends aggregates to `gpt-4o-mini`. Assignment Phase 5 evidence is in `screenshots/` and `AI_USAGE_LOG.md`.
+> **Status:** `pipeline` loads 377,748 listings; **Data Pipeline** shows the validation report; **Original Analysis** shows the five-analysis Markdown report; **AI Insights** sends aggregates to Gemini `gemini-3.6-flash`. All four Gemini Insights errors were handled in the live UI (missing API key, network, invalid response, and generic API error). Assignment Phase 5 evidence is in `screenshots/` and `AI_USAGE_LOG.md`.
 
 ## Spec-kit / SDD
 
@@ -38,7 +38,7 @@ All three share one Compose network (`used-cars`) and the same host folders: `./
 - Git
 - A Kaggle API token **or** a manually downloaded dataset zip/CSV
 - About 2 GB of free disk: a 275 MB download that unpacks to a 1.45 GB CSV
-- An OpenAI API key for the **Generate Insights** button (needs remaining API credit)
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) for the **Generate Insights** button
 
 If `docker compose` says `Docker Desktop is unable to start`, open Docker Desktop from the Start menu and wait until it is healthy, then retry.
 
@@ -52,7 +52,7 @@ On a new clone, with Docker, Kaggle data or token, and keys:
 copy .env.example .env
 notepad .env
 # set KAGGLE_API_TOKEN and/or leave blank and drop the dataset into data\raw\
-# set OPENAI_API_KEY for Generate Insights
+# set GEMINI_API_KEY for Generate Insights
 
 docker compose run --rm pipeline
 docker compose run --rm analysis
@@ -80,7 +80,7 @@ and drop the `.zip` or `.csv` into `data/raw/` instead. An existing file always
 wins over the API, so the ~275 MB download happens at most once; later runs
 reuse it and rebuild the table from scratch.
 
-**UI already built, data already loaded:** `docker compose up app` (add `--build` after code changes). Recreate `app` after changing `OPENAI_API_KEY` in `.env`.
+**UI already built, data already loaded:** `docker compose up app` (add `--build` after code changes). Recreate `app` after changing `GEMINI_API_KEY` in `.env`.
 
 ## Pipeline details
 
@@ -94,11 +94,11 @@ available.
 
 Writes [`reports/original_analysis.md`](reports/original_analysis.md) and five PNGs under `reports/charts/`. Exit codes: `0` report written, `2` no DuckDB warehouse (run the pipeline first).
 
-The Streamlit **Data Pipeline** tab shows the validation report. **Original Analysis** shows the generated report and charts. **AI Insights** calls `gpt-4o-mini` with aggregated stats. A successful run is cached in `reports/last_insights.json` so you can demo the bullets without a second paid call. Refresh the tabs after re-running `pipeline` or `analysis`.
+The Streamlit **Data Pipeline** tab shows the validation report. **Original Analysis** shows the generated report and charts. **AI Insights** calls Gemini `gemini-3.6-flash` with aggregated stats. Named errors cover missing key, network, invalid JSON, quota, plus Gemini HTTP 400 / 403 / 404. A successful run is cached in `reports/last_insights.json` so you can demo the bullets without a second paid call. Refresh the tabs after re-running `pipeline` or `analysis`.
 
 ## Tests
 
-Unit tests only (no Kaggle, no OpenAI, no full CSV):
+Unit tests only (no Kaggle, no Gemini, no full CSV):
 
 ```powershell
 docker compose run --rm app pytest tests/unit -q
@@ -114,7 +114,8 @@ See `.env.example`. Do not commit `.env`, Kaggle JSON, or the raw dataset.
 | --- | --- | --- |
 | `KAGGLE_API_TOKEN` | pipeline | Optional. One token from [Kaggle API settings](https://www.kaggle.com/settings/api) ("Generate New Token"). Without it, place the dataset zip or CSV in `data/raw/` yourself |
 | `KAGGLE_USERNAME` / `KAGGLE_KEY` | pipeline | Legacy alternative to the token, from a `kaggle.json` created under "Legacy API Credentials". Set either form, not both |
-| `OPENAI_API_KEY` | Generate Insights | Required for the AI Insights button. Copy `.env.example` to `.env`, set the key, and restart `app`. The OpenAI project must have remaining credit |
+| `GEMINI_API_KEY` | Generate Insights | Required for the AI Insights button. Copy `.env.example` to `.env`, set the key from [Google AI Studio](https://aistudio.google.com/apikey), and restart `app` |
+| `UC_SIMULATE_INSIGHTS_ERROR` | Generate Insights | Demo only. Set to `network`, `missing`, or `invalid`, then recreate `app`. Leave blank for a real Gemini call |
 | `UC_DATA_DIR` | all | Optional override for the `data/` root; used by unit tests |
 | `UC_REPORTS_DIR` | all | Optional override for the `reports/` root |
 | `UC_DUCKDB_PATH` | all | Optional override for the DuckDB file path |
@@ -133,7 +134,7 @@ All AI assistance during development is logged in [`AI_USAGE_LOG.md`](AI_USAGE_L
 
 ## Screenshots
 
-Running-system screenshots live in `screenshots/`.
+Running-system screenshots live in `screenshots/`. All four Gemini Insights errors were captured in the live app. Older OpenAI error shots are `OPENAI-step3.1`–`OPENAI-step3.4`.
 
 | Screenshot | Shows |
 | --- | --- |
@@ -152,12 +153,16 @@ Running-system screenshots live in `screenshots/`.
 | `state_model_premium.png` | Chart file for analysis 3 |
 | `dealer_vs_owner.png` | Chart file for analysis 4 |
 | `title_condition_mismatch.png` | Chart file for analysis 5 |
-| `step3.1.png` | Part 3 error: missing `OPENAI_API_KEY` |
-| `step3.2.png` | Part 3 error: OpenAI quota exceeded |
-| `step3.3.png` | Part 3 error: could not reach the OpenAI API |
-| `step3.4.png` | Part 3 error: OpenAI API returned an error |
+| `OPENAI-step3.1.png` | Part 3 error (OpenAI, historical): missing API key |
+| `OPENAI-step3.2.png` | Part 3 error (OpenAI, historical): quota exceeded |
+| `OPENAI-step3.3.png` | Part 3 error (OpenAI, historical): could not reach the API |
+| `OPENAI-step3.4.png` | Part 3 error (OpenAI, historical): API returned an error |
 | `step3.5.png` | Part 3 success: pytest unit tests passed |
 | `step5.1.png` | **AI Insights** tab with Generate Insights and cache note |
 | `step5.2.png` | Cached trend, anomaly, and correlation bullets |
 | `insights.png` | **AI Insights** with trend, anomaly, and correlation bullets |
-| `insights-missing-key.png` | **AI Insights** missing-`OPENAI_API_KEY` message |
+| `insights-missing-key.png` | **AI Insights** missing-`OPENAI_API_KEY` message (historical) |
+| `gemini-missing-api-key.png` | Gemini error: missing `GEMINI_API_KEY` |
+| `gemini-network-error.png` | Gemini error: could not reach the API |
+| `gemini-invalid-response.png` | Gemini error: invalid / unreadable model response |
+| `gemini-api-error.png` | Gemini error: generic API error (key or plan) |

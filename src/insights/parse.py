@@ -1,4 +1,4 @@
-"""Parse gpt-4o-mini JSON into typed insights. Never call the network."""
+"""Parse Gemini JSON into typed insights. Never call the network."""
 
 from __future__ import annotations
 

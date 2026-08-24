@@ -8,6 +8,8 @@
 
 **Input**: User description: "Build an end-to-end used-cars data analysis system: download the Craigslist vehicles dataset, load it into DuckDB without an external DB server, run five original analyses with SQL/numbers/graphs/explanations and an auto-generated Markdown report, and generate AI insights from a Streamlit button using OpenAI gpt-4o-mini. All three components run in Docker Compose. Development follows spec-kit SDD."
 
+The original brief named OpenAI `gpt-4o-mini`. Generate Insights now uses Gemini `gemini-3.6-flash` (FR-008).
+
 ## Clarifications resolved (specify → plan)
 
 These items were ambiguous in the assignment text and are now frozen so planning is not blocked.
@@ -31,9 +33,9 @@ These items were ambiguous in the assignment text and are now frozen so planning
 | Validation thresholds | Row count ≥ 300,000 after cleaning; `price` minimum > 0; zero nulls in `price`, `year`, `manufacturer`; expected dtypes on those columns |
 | Validation outcome | A pass prints the summary and exits 0. Any failed check prints the failure and exits non-zero, so a broken load cannot look successful |
 | Validation evidence | The same summary is written to `reports/pipeline_validation.md`, including how many rows each cleaning rule dropped |
-| Insights payload | Aggregates from the five frozen analyses plus a dataset summary — never raw listings; lists capped at 15; `gpt-4o-mini` with a 30s timeout |
+| Insights payload | Aggregates from the five frozen analyses plus a dataset summary — never raw listings; lists capped at 15; `gemini-3.6-flash` with a 30s timeout |
 | Compose topology | Three services: `pipeline`, `analysis`, `app` |
-| Tests | pytest unit tests only; OpenAI and Kaggle clients MUST be mocked |
+| Tests | pytest unit tests only; Gemini and Kaggle clients MUST be mocked |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -101,10 +103,12 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 **Acceptance Scenarios**:
 
 1. **Given** stats payload and a valid API key, **When** the user clicks Generate Insights, **Then** the UI shows ≥3 insights covering trend, anomaly, and correlation.
-2. **Given** `OPENAI_API_KEY` is unset, **When** the user clicks the button, **Then** they see a message that the key is missing and how to set it.
+2. **Given** `GEMINI_API_KEY` is unset, **When** the user clicks the button, **Then** they see a message that the key is missing and how to set it.
 3. **Given** a network/timeout failure, **When** the request fails, **Then** they see a network-error message, not a traceback.
 4. **Given** a non-JSON or schema-invalid model reply, **When** parsing fails, **Then** they see an invalid-response message.
-5. **Given** OpenAI returns HTTP 429 / insufficient quota, **When** the request fails, **Then** they see a quota/billing message, not a traceback.
+6. **Given** Gemini returns HTTP 400 INVALID_ARGUMENT (and it is not an invalid API key), **When** the request fails, **Then** they see an invalid-argument message, not a traceback.
+7. **Given** Gemini returns HTTP 403 PERMISSION_DENIED, **When** the request fails, **Then** they see a permission-denied message, not a traceback.
+8. **Given** Gemini returns HTTP 404 NOT_FOUND (retired or unknown model), **When** the request fails, **Then** they see a model-not-found message, not a traceback.
 
 ---
 
@@ -116,9 +120,12 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - Container memory is limited: chunked reading keeps peak memory bounded regardless of source file size.
 - DuckDB missing when analysis or insights run: UI/service explains that the pipeline must run first.
 - Extremely high prices or odometer outliers: keep them in the table unless `price <= 0`; analyses MAY winsorize or bucket for charts and MUST say so in the explanation.
-- Empty OpenAI content or truncated JSON: treat as invalid response.
-- OpenAI HTTP 429 / `insufficient_quota`: show a quota/billing message, never a traceback.
-- Other OpenAI HTTP errors (401, 5xx): show a clear API-error message, never a traceback.
+- Empty Gemini content or truncated JSON: treat as invalid response.
+- Gemini HTTP 429 / resource exhausted: show a quota/billing message, never a traceback.
+- Gemini HTTP 400 INVALID_ARGUMENT (except invalid API key): show an invalid-argument message, never a traceback.
+- Gemini HTTP 403 PERMISSION_DENIED: show a permission-denied message, never a traceback.
+- Gemini HTTP 404 NOT_FOUND: show a model-not-found message, never a traceback.
+- Other Gemini HTTP errors (401 mapped as missing/invalid key; 5xx): show a clear API-error or missing-key message, never a traceback.
 - Missing lat/long or state: geographic analyses skip those rows.
 
 ## Requirements *(mandatory)*
@@ -139,9 +146,10 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 - **FR-005**: Analysis component MUST run five original analyses, each with SQL, a numeric result, a graph, and a verbal explanation.
 - **FR-006**: Analysis component MUST generate a Markdown report automatically.
 - **FR-007**: Streamlit UI MUST present pipeline status, the analysis report and charts, and an AI insights section.
-- **FR-008**: Generate Insights MUST send aggregated statistics to OpenAI `gpt-4o-mini` and render at least three insights (trend, anomaly, correlation) as bullets plus explanation.
+- **FR-008**: Generate Insights MUST send aggregated statistics to Gemini `gemini-3.6-flash` and render at least three insights (trend, anomaly, correlation) as bullets plus explanation.
 - **FR-009**: Insights MUST show clear user messages for missing API key, network error, and invalid response.
-- **FR-009a**: Insights MUST show a clear quota/billing message for OpenAI rate-limit or insufficient-quota errors, and MUST NOT surface a traceback.
+- **FR-009a**: Insights MUST show a clear quota/billing message for Gemini rate-limit or resource-exhausted errors, and MUST NOT surface a traceback.
+- **FR-009b**: Insights MUST show dedicated user messages for Gemini HTTP 400 INVALID_ARGUMENT, 403 PERMISSION_DENIED, and 404 NOT_FOUND, and MUST NOT surface a traceback.
 - **FR-010**: All three components MUST run via `docker-compose.yml`.
 - **FR-011**: Automated tests MUST be pytest unit tests only.
 - **FR-012**: Secrets and the raw ~500k-row dataset MUST NOT be stored in Git.
@@ -171,7 +179,7 @@ A user opens the Streamlit app, clicks **Generate Insights**, and sees at least 
 
 - Graders have Docker Desktop (or equivalent) on Windows or Linux.
 - The candidate may use a Kaggle account; if API access is blocked, a manually downloaded zip is acceptable if documented.
-- OpenAI API use may incur cost; the payload MUST stay small.
+- Gemini API use may incur cost or hit a free-tier limit; the payload MUST stay small.
 - Column names follow the public Craigslist vehicles dataset (`price`, `year`, `manufacturer`, `odometer`, `fuel`, `transmission`, `drive`, `title_status`, `condition`, `state`, `lat`, `long`, `posting_date`, `id`, etc.).
 - Phase 0 delivered SDD artifacts plus a Compose shell only; US1–US3 and the Phase 5 evidence pack are now implemented.
 - Published versions of this dataset differ in row count (roughly 426k–500k). The 300,000-row validation threshold is a sanity floor after cleaning, not an exact expected count.

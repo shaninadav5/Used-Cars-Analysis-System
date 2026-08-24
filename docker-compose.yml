@@ -50,5 +50,7 @@ services:
       - path: .env
         required: false
     environment:
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      UC_SIMULATE_INSIGHTS_ERROR: ${UC_SIMULATE_INSIGHTS_ERROR:-}
     restart: unless-stopped

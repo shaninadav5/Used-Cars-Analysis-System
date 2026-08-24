@@ -22,16 +22,16 @@ VALIDATION_NOT_RUN = (
 
 INSIGHTS_STUB = (
     "Generate Insights is not implemented yet (Phase 0). Later this button "
-    "will send aggregated statistics to OpenAI gpt-4o-mini."
+    "will send aggregated statistics to Gemini."
 )
 
 MISSING_API_KEY = (
-    "OpenAI API key is missing. Copy .env.example to .env, set OPENAI_API_KEY, "
+    "Gemini API key is missing. Copy .env.example to .env, set GEMINI_API_KEY, "
     "and restart the app."
 )
 
 NETWORK_ERROR = (
-    "Could not reach the OpenAI API. Check your network connection and try again."
+    "Could not reach the Gemini API. Check your network connection and try again."
 )
 
 INVALID_RESPONSE = (
@@ -39,11 +39,27 @@ INVALID_RESPONSE = (
 )
 
 QUOTA_EXCEEDED = (
-    "The OpenAI API quota was exceeded. Check your plan and billing details, then try again."
+    "The Gemini API quota was exceeded. Check your Google AI Studio plan and "
+    "free-tier limits, then try again."
 )
 
 API_ERROR = (
-    "The OpenAI API returned an error. Check your key, plan, and billing, then try again."
+    "The Gemini API returned an error. Check your key and plan, then try again."
+)
+
+INVALID_ARGUMENT = (
+    "The Gemini API rejected the request (invalid argument). Check the API key "
+    "and model, then try again."
+)
+
+PERMISSION_DENIED = (
+    "Gemini denied this API key (permission denied). Restrict the key to the "
+    "Gemini API in Google AI Studio or Cloud Credentials, then restart the app."
+)
+
+MODEL_NOT_FOUND = (
+    "The Gemini model is not available (not found). It may have been retired. "
+    "Check the model name and try again."
 )
 
 PIPELINE_NOT_RUN = (

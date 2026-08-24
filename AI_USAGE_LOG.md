@@ -2,7 +2,7 @@
 
 Log of AI assistance while building this assignment. Each entry records the date, tool, intent, what was accepted, and what was changed by hand. Required deliverable.
 
-**Audit (2026-08-23):** Every Cursor session from the Phase 0 plan through assignment Phase 5 is listed below. Entries include what the model proposed, what was kept, and what the user rejected or rewrote (year rounding, dataset slug, quota-vs-timeout, title-mismatch `parts only` / `new`). No session was found that produced committed behavior without a log line. This Phase 5 session is the last entry.
+**Audit (2026-08-23):** Every Cursor session from the Phase 0 plan through assignment Phase 5 is listed below. Entries include what the model proposed, what was kept, and what the user rejected or rewrote (year rounding, dataset slug, quota-vs-timeout, title-mismatch `parts only` / `new`). No session was found that produced committed behavior without a log line. Generate Insights was later switched to Gemini (2026-08-24).
 
 ---
 
@@ -558,6 +558,118 @@ Log of AI assistance while building this assignment. Each entry records the date
 **Prompt intent:** Remove `step0.1`–`step0.3` from the README table; they were empty-shell shots and not needed.
 
 **Accepted:** Deleted the three PNGs, dropped those README rows, marked change-plan Slice D complete, and cleared the stale “uncommitted” next-change note.
+
+---
+
+## 2026-08-24 — Switch Generate Insights to Gemini (Cursor, Grok 4.6)
+
+**Prompt intent:** Switch Insights from OpenAI `gpt-4o-mini` to the Gemini API so a live Generate Insights call can be tried after the OpenAI project ran out of credit.
+
+**AI produced:** Replaced `openai` with `google-genai==1.28.0`. Client uses `gemini-2.0-flash`, 30s timeout, and SDK retry `attempts=1` (no retries). Env `GEMINI_API_KEY` (alt `GOOGLE_API_KEY`). Same aggregates-only payload, JSON parser, three error cases plus quota/API messages, and `reports/last_insights.json` cache. Spec/constitution 1.1.0, README, Compose, and Streamlit copy updated.
+
+**Accepted:** Gemini `gemini-2.0-flash` via Google AI Studio. Tests stay mocked.
+
+**Changed by hand / project constraints:** Historical error screenshots still show OpenAI copy; README notes that. Did not commit.
+
+**Verification:** Host `pytest tests/unit` → 196 passed. Live Gemini call still needs `GEMINI_API_KEY` in `.env` and a rebuilt `app` image.
+
+---
+
+## 2026-08-24 — Gemini 404 on retired flash model (Cursor, Grok 4.6)
+
+**Prompt intent:** Generate Insights showed “The Gemini API returned an error. Check your key and plan, then try again.”
+
+**AI produced:** Probed the live key in the `app` container (key present, 53 chars). The call failed with `404 NOT_FOUND`: `models/gemini-2.0-flash is no longer available; use models/gemini-3.6-flash`. Confirmed `gemini-3.6-flash` returns JSON. Switched `MODEL` and living spec/README/constitution 1.1.1.
+
+**Accepted:** Pin `gemini-3.6-flash` (Google’s replacement). Key was not the problem.
+
+**Changed by hand / project constraints:** Did not commit. Probe script deleted.
+
+**Verification:** Probe `SUCCESS {"ok": true}` against `gemini-3.6-flash`. Unit tests after the model pin.
+
+---
+
+## 2026-08-24 — Insight bullets rendered as LaTeX (Cursor, Grok 4.6)
+
+**Prompt intent:** Cached insights showed mashed italic text (e.g. `$3,400 across` looking like `3, 400across`).
+
+**AI produced:** Streamlit markdown treats `$…$` as math. Escaped model copy in `src/insights/display.py` before `st.markdown`. Unit tests for dollar amounts. Restored a broken Component 1 subheader quote.
+
+**Accepted:** Escape `$` (and `* _ \ ``) in titles/explanations. Cache JSON was already correctly spaced.
+
+**Changed by hand / project constraints:** Did not regenerate insights (cache reused). Did not commit.
+
+**Verification:** Unit tests for display helper; Insights tab after container restart.
+
+---
+
+## 2026-08-24 — Three named Gemini HTTP errors (Cursor, Grok 4.6)
+
+**Prompt intent:** Component 3 error handling should cover 3 new Gemini errors.
+
+**AI produced:** Mapped Gemini HTTP 400 INVALID_ARGUMENT, 403 PERMISSION_DENIED, and 404 NOT_FOUND to dedicated Streamlit messages (FR-009b). Invalid API key on 400 still uses the missing-key copy. 5xx stays the generic API error. Unit tests mock ClientError-shaped exceptions.
+
+**Accepted:** Those three status codes as the new cases. Tests stay mocked.
+
+**Changed by hand / project constraints:** Did not commit. Did not recapture error screenshots.
+
+**Verification:** `pytest tests/unit/test_insights_errors.py tests/unit/test_phase0_shell.py`.
+
+---
+
+## 2026-08-24 — FR-009 Gemini missing key / network / invalid response (Cursor, Grok 4.6)
+
+**Prompt intent:** Handle three Gemini errors: Missing API key, Network error, and Invalid response.
+
+**AI produced:** Confirmed FR-009 already mapped those three. Tightened Gemini SDK mapping: blank/unset `GEMINI_API_KEY`, timeout/connect/503 → network, empty or truncated JSON → invalid response. Extra tests; 400/403/404 named messages kept.
+
+**Accepted:** The three assignment error cases as Gemini user messages. No traceback.
+
+**Changed by hand / project constraints:** Did not commit.
+
+**Verification:** `pytest tests/unit/test_insights_errors.py`.
+
+---
+
+## 2026-08-24 — Simulate Insights network error (Cursor, Grok 4.6)
+
+**Prompt intent:** User raised `InsightsNetworkError("Simulated network error")` but did not see the network message.
+
+**AI produced:** Removed the hardcoded raise. Explained Docker does not mount `src/`, the UI uses the fixed `NETWORK_ERROR` copy (not the exception string), and cached bullets still show. Added `UC_SIMULATE_INSIGHTS_ERROR` (`network` / `missing` / `invalid`).
+
+**Accepted:** Env-var simulation instead of a permanent raise.
+
+**Changed by hand / project constraints:** Did not write the user's `.env`. Did not commit.
+
+**Verification:** Unit tests for the simulate env var.
+
+---
+
+## 2026-08-25 — Gemini Insights errors demonstrated (Cursor, Grok 4.6)
+
+**Prompt intent:** Write that the user managed to get the errors for the Gemini model.
+
+**AI produced:** README status and screenshot notes, change-plan drift, and this log line.
+
+**Accepted:** Live Gemini Insights error handling was demonstrated in the UI: missing API key and invalid response.
+
+**Changed by hand / project constraints:** Network error was simulated via `UC_SIMULATE_INSIGHTS_ERROR`; the user confirmed missing-key and invalid-response. Did not commit.
+
+**Verification:** User reported missing-key success; invalid-response simulation runs in the rebuilt `app` container.
+
+---
+
+## 2026-08-25 — Four Gemini error screenshots (Cursor, Grok 4.6)
+
+**Prompt intent:** Upload all four error screenshots to `screenshots/` and note that all four Gemini errors were handled.
+
+**AI produced:** Copied PNGs as `gemini-missing-api-key.png`, `gemini-network-error.png`, `gemini-invalid-response.png`, `gemini-api-error.png`. Updated README (EN/HE) status and table, change-plan, and this log.
+
+**Accepted:** All four live Gemini errors were handled: missing API key, network, invalid response, and generic API error.
+
+**Changed by hand / project constraints:** Did not commit.
+
+**Verification:** Four files present under `screenshots/gemini-*.png`.
 
 ---
 

@@ -33,9 +33,10 @@ No CRITICAL constitution conflicts. No uncovered functional requirements.
 | FR-005 | yes | T023, T026–T030 | Five frozen analyses |
 | FR-006 | yes | T024, T031 | Auto Markdown report |
 | FR-007 | yes | T032, T040 | Three Streamlit tabs |
-| FR-008 | yes | T034, T037–T040 | Aggregates → `gpt-4o-mini` |
+| FR-008 | yes | T034, T037–T040 | Aggregates → `gemini-3.6-flash` |
 | FR-009 | yes | T036, T039 | Missing key / network / invalid JSON |
 | FR-009a | yes | T036, T039 | Quota mapped; no traceback |
+| FR-009b | yes | T036, T048 | Gemini 400 / 403 / 404 named messages |
 | FR-010 | yes | T005, T043, T045 | Compose-only run path |
 | FR-011 | yes | T008, T013–T016c, T023–T024, T034–T036 | Unit tests only |
 | FR-012 | yes | T005, T012 | Secrets and raw CSV gitignored |

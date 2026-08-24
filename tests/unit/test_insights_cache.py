@@ -1,4 +1,4 @@
-"""Cache of the last successful insights. No OpenAI, no API key."""
+"""Cache of the last successful insights. No Gemini, no API key."""
 
 from src.insights.cache import load_insights, save_insights
 from src.insights.parse import Insight
@@ -22,6 +22,7 @@ def test_cache_round_trip_does_not_store_an_api_key(tmp_path):
     text = path.read_text(encoding="utf-8")
     assert "sk-" not in text
     assert "OPENAI_API_KEY" not in text
+    assert "GEMINI_API_KEY" not in text
     assert "api_key" not in text
 
 

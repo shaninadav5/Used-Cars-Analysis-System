@@ -7,7 +7,7 @@
 
 - Docker Desktop (or Docker Engine + Compose v2)
 - Git
-- Optional later: Kaggle account, OpenAI API key
+- Optional later: Kaggle account, Gemini API key from Google AI Studio
 
 ## Configure environment
 
@@ -15,7 +15,7 @@
 copy .env.example .env
 ```
 
-Edit `.env`: `KAGGLE_API_TOKEN` (or a local file in `data/raw/`) for the pipeline; `OPENAI_API_KEY` for Generate Insights.
+Edit `.env`: `KAGGLE_API_TOKEN` (or a local file in `data/raw/`) for the pipeline; `GEMINI_API_KEY` for Generate Insights.
 
 ## Run (Compose only)
 

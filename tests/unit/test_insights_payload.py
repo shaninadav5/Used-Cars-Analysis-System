@@ -1,4 +1,4 @@
-"""Payload builder: tiny in-memory DuckDB, no OpenAI, no full dataset."""
+"""Payload builder: tiny in-memory DuckDB, no Gemini, no full dataset."""
 
 import json
 

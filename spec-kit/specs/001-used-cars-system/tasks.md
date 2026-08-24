@@ -34,7 +34,7 @@
 - [x] T009 [P] Implement shared path helpers in `src/common/paths.py` (raw dir, duckdb path, reports dir)
 - [x] T010 [P] Implement user-facing error message constants in `src/common/messages.py`
 - [x] T011 Unit tests for path helpers and messages in `tests/unit/test_common.py`
-- [x] T012 Document env vars in README (Kaggle + OpenAI) without committing secrets
+- [x] T012 Document env vars in README (Kaggle + Gemini) without committing secrets
 
 **Checkpoint**: Foundation ready — user stories can start
 
@@ -100,7 +100,7 @@
 
 ## Phase 5: User Story 3 - Generate AI insights (Priority: P3)
 
-**Goal**: Button → stats payload → gpt-4o-mini → ≥3 insights; three error cases
+**Goal**: Button → stats payload → Gemini → ≥3 insights; three error cases
 
 **Independent Test**: UI success path (manual) + mocked unit tests for errors/parser
 
@@ -113,11 +113,11 @@
 ### Implementation for User Story 3
 
 - [x] T037 [US3] Implement payload builder `src/insights/payload.py`
-- [x] T038 [US3] Implement OpenAI client wrapper with timeout `src/insights/client.py`
+- [x] T038 [US3] Implement Gemini client wrapper with timeout `src/insights/client.py`
 - [x] T039 [US3] Implement parser and error mapping `src/insights/parse.py`
 - [x] T040 [US3] Wire Streamlit Generate Insights button and readable bullet rendering
 - [x] T041 [US3] Capture screenshots of success and each error state
-- [x] T042 [US3] Update README with `.env` OpenAI setup
+- [x] T042 [US3] Update README with `.env` Gemini setup
 
 **Checkpoint**: All three user stories independently demonstrable
 
@@ -130,6 +130,7 @@
 - [x] T045 Confirm `docker-compose.yml` is the supported run path; pin image/deps
 - [x] T046 Run `/speckit-analyze` mentally against spec/plan/tasks; fix drift in change-plan
 - [x] T047 Collect presentation screenshots under `screenshots/`
+- [x] T048 [US3] Map Gemini HTTP 400 / 403 / 404 to dedicated user messages in `src/insights/client.py`
 
 ---
 

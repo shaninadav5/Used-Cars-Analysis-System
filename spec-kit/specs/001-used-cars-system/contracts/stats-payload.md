@@ -1,6 +1,6 @@
 # Stats payload contract (insights)
 
-The Streamlit **Generate Insights** action MUST send a JSON object like the schema below to OpenAI `gpt-4o-mini`. It MUST NOT include raw listing rows, row-level chart series, SQL, API keys, or the `description` field.
+The Streamlit **Generate Insights** action MUST send a JSON object like the schema below to Gemini `gemini-3.6-flash`. It MUST NOT include raw listing rows, row-level chart series, SQL, API keys, or the `description` field.
 
 The aggregates MUST come from the five frozen original analyses (research.md R5), plus a compact dataset summary, so the model comments on the same evidence the report already showed.
 
@@ -43,11 +43,12 @@ Lists MUST be capped at 15 groups. `price_per_mile_by_drivetrain` is the high-mi
 
 ## Model call
 
-- Model: `gpt-4o-mini`
+- Model: `gemini-3.6-flash`
 - Timeout: 30 seconds
-- Retries: none (`max_retries=0`), so a 429 quota error is not retried until it looks like a timeout
+- Retries: none (`MAX_RETRIES=0`), so a 429 quota error is not retried until it looks like a timeout
+- HTTP 400 INVALID_ARGUMENT, 403 PERMISSION_DENIED, and 404 NOT_FOUND MUST map to dedicated user messages (not the generic API error)
 - The prompt MUST request JSON only
-- The request MUST NOT include `OPENAI_API_KEY` in the payload or logs
+- The request MUST NOT include `GEMINI_API_KEY` in the payload or logs
 
 ## Expected model output
 

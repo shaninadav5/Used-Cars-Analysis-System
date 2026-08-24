@@ -3,7 +3,7 @@ matplotlib==3.9.4
 seaborn==0.13.2
 duckdb==1.2.2
 streamlit==1.45.1
-openai==1.82.1
+google-genai==1.28.0
 pytest==8.3.5
 kaggle==2.2.4
 python-dotenv==1.1.0

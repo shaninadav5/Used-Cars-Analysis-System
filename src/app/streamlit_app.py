@@ -22,6 +22,7 @@ from src.common.paths import (
     validation_report_path,
 )
 from src.insights.cache import load_insights, save_insights
+from src.insights.display import format_insight_bullet
 from src.insights.generate import generate_insights
 from src.insights.parse import Insight
 
@@ -29,7 +30,7 @@ st.set_page_config(page_title="Used Cars Analysis", layout="wide")
 st.title("Used Cars Analysis System")
 st.caption(
     "Three Dockerized components. Run `pipeline`, then `analysis`, then open this UI. "
-    "Generate Insights sends aggregates to gpt-4o-mini — never raw listings."
+    "Generate Insights sends aggregates to Gemini — never raw listings."
 )
 
 pipeline_tab, analysis_tab, insights_tab = st.tabs(
@@ -109,19 +110,15 @@ def show_analysis_report() -> None:
 
 def _render_insight_bullets(insights: tuple[Insight, ...]) -> None:
     for insight in insights:
-        st.markdown(
-            f"- **{insight.type.title()} — {insight.title}.** {insight.explanation}"
-        )
+        st.markdown(format_insight_bullet(insight))
 
 
 def show_insights() -> None:
-    """Send aggregated stats to gpt-4o-mini and render trend/anomaly/correlation."""
+    """Send aggregated stats to Gemini and render trend/anomaly/correlation."""
     st.write(
         "The button sends **aggregated statistics** from the five original analyses "
-        "to OpenAI `gpt-4o-mini` (not raw listings). Expect a trend, an anomaly, "
-        "and a correlation. Set `OPENAI_API_KEY` in `.env` and restart the app. "
-        "The last successful result is cached under `reports/last_insights.json` "
-        "so a demo does not need a second paid call."
+        "to Gemini `gemini-3.6-flash` (not raw listings). Expect a trend, an anomaly, "
+        "and a correlation."
     )
     cached = load_insights()
     clicked = st.button("Generate Insights", type="primary")
@@ -131,11 +128,13 @@ def show_insights() -> None:
         if not warehouse.is_file():
             st.warning(PIPELINE_NOT_RUN)
         else:
-            with st.spinner("Asking gpt-4o-mini…"):
+            with st.spinner("Asking Gemini…"):
                 try:
                     with duckdb.connect(str(warehouse), read_only=True) as connection:
                         result = generate_insights(
-                            connection, api_key=os.environ.get("OPENAI_API_KEY")
+                            connection,
+                            api_key=os.environ.get("GEMINI_API_KEY")
+                            or os.environ.get("GOOGLE_API_KEY"),
                         )
                 except Exception:
                     st.error(API_ERROR)
