@@ -45,15 +45,27 @@ If `docker compose` says `Docker Desktop is unable to start`, open Docker Deskto
 ## Clean machine (README-only)
 
 On a new clone, with Docker, Kaggle data or token, and keys:
-## Getting Started
 
-To get a local copy up and running, follow these steps:
+### Windows (PowerShell)
 
-**Clone the repository:**
-   ```bash
-   git clone [https://github.com/shaninadav5/Used-Cars-Analysis-System.git](https://github.com/shaninadav5/Used-Cars-Analysis-System.git)
-   cd Used-Cars-Analysis-System
-גם זה?
+```powershell
+# 1. Clone the project and enter its directory
+git clone https://github.com/shaninadav5/Used-Cars-Analysis-System.git
+cd Used-Cars-Analysis-System
+
+# 2. Prepare the personal configuration file and insert keys (or place the dataset file manually)
+copy .env.example .env
+notepad .env
+
+# 3. Run the pipeline and analysis steps via Docker
+docker compose run --rm pipeline
+docker compose run --rm analysis
+
+# 4. Bring up the application (interface)
+docker compose up --build app
+```
+
+
 
 ### Windows (PowerShell)
 
