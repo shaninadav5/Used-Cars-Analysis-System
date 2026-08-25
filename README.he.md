@@ -49,21 +49,31 @@
 ### Windows (PowerShell)
 
 ```powershell
+# 1. Clone the project and enter its directory
+git clone https://github.com/shaninadav5/Used-Cars-Analysis-System.git
+cd Used-Cars-Analysis-System
+
+# 2. Prepare the personal configuration file and insert keys (or place the dataset file manually)
 copy .env.example .env
 notepad .env
-# set KAGGLE_API_TOKEN and/or leave blank and drop the dataset into data\raw\
-# set GEMINI_API_KEY for Generate Insights
 
+# 3. Run the pipeline and analysis steps via Docker
 docker compose run --rm pipeline
 docker compose run --rm analysis
+
+# 4. Bring up the application (interface)
 docker compose up --build app
 ```
+
 
 פתחו http://127.0.0.1:8501/
 
 ### Unix (macOS / Linux)
 
 ```sh
+git clone https://github.com/shaninadav5/Used-Cars-Analysis-System.git
+cd Used-Cars-Analysis-System
+
 cp .env.example .env
 # edit .env (same variables as above)
 
