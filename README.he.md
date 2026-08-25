@@ -4,7 +4,7 @@
 
 **נתיב ההרצה הנתמך: `docker-compose.yml` בלבד.** Python במחשב המארח הוא אופציונלי עבור pytest. שלושה שירותים: `pipeline`, `analysis`, `app`.
 
-הפיתוח מתבצע בשיטת **Spec-Driven Development** עם [GitHub spec-kit](https://github.com/github/spec-kit).
+הפיתוח מתבצע בשיטת **Spec-Driven Development**.
 
 > **סטטוס:** `pipeline` טוען 377,748 מודעות; **Data Pipeline** מציג את דוח הוולידציה; **Original Analysis** מציג את דוח חמשת הניתוחים ב־Markdown; **AI Insights** שולח אגרגציות אל Gemini `gemini-3.6-flash`. כל ארבע שגיאות Gemini טופלו בממשק החי (מפתח חסר, רשת, תגובה לא תקינה, ושגיאת API כללית). ראיות שלב 5 של המטלה נמצאות ב־`screenshots/` וב־`AI_USAGE_LOG.md`.
 
