@@ -45,6 +45,15 @@ If `docker compose` says `Docker Desktop is unable to start`, open Docker Deskto
 ## Clean machine (README-only)
 
 On a new clone, with Docker, Kaggle data or token, and keys:
+## Getting Started
+
+To get a local copy up and running, follow these steps:
+
+**Clone the repository:**
+   ```bash
+   git clone [https://github.com/shaninadav5/Used-Cars-Analysis-System.git](https://github.com/shaninadav5/Used-Cars-Analysis-System.git)
+   cd Used-Cars-Analysis-System
+גם זה?
 
 ### Windows (PowerShell)
 
