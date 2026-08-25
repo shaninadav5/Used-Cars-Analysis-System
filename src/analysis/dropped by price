@@ -1,0 +1,77 @@
+# Listings dropped by price > $1,000,000
+
+Same 48 rows as the pipeline report. Source: Craigslist Used Cars zip, after missing year/manufacturer had already been applied.
+
+**48** Dropped by this rule
+
+**$3.7B** Highest listed price
+
+**$1,111,111** Lowest listed price in this set
+
+None of these look like real asking prices
+The values are keypad sequences (1,234,567), repeated digits (1,111,111), phone-number-sized integers, and dealer “we buy cars” placeholders. That is why the $1,000,000 ceiling was kept.
+
+Same set as `reports/pipeline_validation.md`. Sorted highest price first.
+
+| Vehicle | Listed price | Region | Listing id |
+| --- | ---: | --- | --- |
+| 1999 toyota 4runner | $3,736,928,711 | knoxville, tn | 7302445002 |
+| 2007 toyota tundra | $3,736,928,711 | eugene, or | 7308056031 |
+| 2000 mercedes-benz benz s430 | $3,024,942,282 | south jersey, nj | 7309735768 |
+| 2000 mercedes-benz benz e320 | $3,024,942,282 | delaware, de | 7309730903 |
+| 2021 chevrolet (no model) | $3,009,548,743 | modesto, ca | 7314052904 |
+| 1989 jeep wrangler | $1,410,065,407 | frederick, md | 7304345156 |
+| 2006 volvo vnl | $1,234,567,890 | indianapolis, in | 7305153975 |
+| 1999 ford f350 super duty lariat | $1,111,111,111 | humboldt county, ca | 7305265540 |
+| 2020 jeep (no model) | $1,111,111,111 | modesto, ca | 7314053169 |
+| 1960 chevrolet (no model) | $987,654,321 | birmingham, al | 7315849335 |
+| 1960 chevrolet (no model) | $987,654,321 | atlanta, ga | 7315836487 |
+| 2008 nissan titan se kingcab | $135,008,900 | asheville, nc | 7308010868 |
+| 1999 buick regal | $123,456,789 | spokane, id | 7314339777 |
+| 1996 gmc sierra 2500 | $123,456,789 | stillwater, ok | 7303218798 |
+| 2015 chevrolet cruze | $123,456,789 | ann arbor, mi | 7315524207 |
+| 1965 chevrolet project | $123,456,789 | akron / canton, oh | 7302369138 |
+| 1980 bmw (no model) | $113,456,789 | raleigh / durham, nc | 7313748377 |
+| 1993 ford ranger | $99,999,999 | dothan, al | 7315961634 |
+| 1991 chevrolet camaro | $25,003,000 | mcallen, tx | 7305725228 |
+| 2007 ram 2500 | $17,000,000 | spokane, id | 7316047597 |
+| 2019 chevrolet (no model) | $12,345,678 | youngstown, oh | 7302117601 |
+| 2019 chevrolet (no model) | $12,345,678 | youngstown, oh | 7316736586 |
+| 2019 chevrolet (no model) | $12,345,678 | akron / canton, oh | 7302112231 |
+| 2019 chevrolet (no model) | $12,345,678 | akron / canton, oh | 7302113550 |
+| 2019 chevrolet (no model) | $12,345,678 | akron / canton, oh | 7316737396 |
+| 2019 chevrolet (no model) | $12,345,678 | akron / canton, oh | 7316737760 |
+| 1966 chevrolet c10 | $11,111,111 | jackson, tn | 7315944204 |
+| 2002 ford f350 | $10,004,000 | mansfield, oh | 7316820733 |
+| 2014 dodge journey | $6,995,495 | orlando, fl | 7314124996 |
+| 2002 saturn l-series l200 | $2,000,000 | ventura county, ca | 7302895209 |
+| 1955 chevrolet (no model) | $1,234,567 | abilene, tx | 7301838920 |
+| 1955 chevrolet (no model) | $1,234,567 | waco, tx | 7304058513 |
+| 1955 chevrolet (no model) | $1,234,567 | killeen, tx | 7301832876 |
+| 1955 chevrolet (no model) | $1,234,567 | killeen, tx | 7303379556 |
+| 1955 chevrolet (no model) | $1,234,567 | killeen, tx | 7304058775 |
+| 1955 chevrolet (no model) | $1,234,567 | college station, tx | 7301841237 |
+| 1955 chevrolet (no model) | $1,234,567 | college station, tx | 7303377558 |
+| 1955 chevrolet (no model) | $1,234,567 | college station, tx | 7304059523 |
+| 1955 chevrolet (no model) | $1,234,567 | abilene, tx | 7304059291 |
+| 1955 chevrolet (no model) | $1,234,567 | abilene, tx | 7303378226 |
+| 2006 jeep wrangler | $1,234,567 | terre haute, in | 7308748768 |
+| 2010 lincoln mkt ecoboost | $1,234,567 | ann arbor, mi | 7307876060 |
+| 1955 chevrolet (no model) | $1,234,567 | waco, tx | 7303381671 |
+| 1994 chevrolet corvette | $1,111,111 | new hampshire, nh | 7315745313 |
+| 1966 chevrolet c10 | $1,111,111 | memphis, tn | 7315942075 |
+| 1999 chevrolet corvette | $1,111,111 | minneapolis, mn | 7316796970 |
+| 2014 chevrolet (no model) | $1,111,111 | fresno, ca | 7314964461 |
+| 1970 dodge challenger | $1,111,111 | southwest MS, ms | 7305419038 |
+
+## Five more above $1,000,000, dropped earlier
+
+Missing manufacturer, so they were counted under that rule, not the ceiling.
+
+| Vehicle | Listed price | Region | Listing id |
+| --- | ---: | --- | --- |
+| 2003 Chevy/gmc | $123,456,789 | muskegon, mi | 7316831610 |
+| 2021 Rare Car | $123,456,789 | nashville, tn | 7317052348 |
+| 2021 all | $5,000,000 | new hampshire, nh | 7314839271 |
+| 2002 any and all | $3,226,714 | altoona, pa | 7314563134 |
+| 1902 Recycling | $1,666,666 | north dakota, nd | 7316162605 |
