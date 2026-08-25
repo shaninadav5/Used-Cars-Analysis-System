@@ -65,26 +65,14 @@ docker compose run --rm analysis
 docker compose up --build app
 ```
 
-
-
-### Windows (PowerShell)
-
-```powershell
-copy .env.example .env
-notepad .env
-# set KAGGLE_API_TOKEN and/or leave blank and drop the dataset into data\raw\
-# set GEMINI_API_KEY for Generate Insights
-
-docker compose run --rm pipeline
-docker compose run --rm analysis
-docker compose up --build app
-```
-
 Open http://127.0.0.1:8501/
 
 ### Unix (macOS / Linux)
 
 ```sh
+git clone https://github.com/shaninadav5/Used-Cars-Analysis-System.git
+cd Used-Cars-Analysis-System
+
 cp .env.example .env
 # edit .env (same variables as above)
 
